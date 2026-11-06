@@ -261,6 +261,52 @@ app.post("/v1/auth/facebook", async (request, reply) => {
   return reply.send(await issueSession(user));
 });
 
+app.post("/v1/auth/telegram/exchange", async (request, reply) => {
+  const body = z.object({
+    code: z.string().min(8),
+    codeVerifier: z.string().min(43).max(128),
+    nonce: z.string().min(16),
+    redirectUri: z.string().url()
+  }).safeParse(request.body);
+  if (!body.success || !env("TELEGRAM_CLIENT_ID") || !env("TELEGRAM_CLIENT_SECRET")) {
+    return reply.code(503).send({ error: "TELEGRAM_AUTH_NOT_CONFIGURED" });
+  }
+  const form = new URLSearchParams({
+    grant_type: "authorization_code",
+    code: body.data.code,
+    redirect_uri: body.data.redirectUri,
+    client_id: env("TELEGRAM_CLIENT_ID"),
+    code_verifier: body.data.codeVerifier
+  });
+  const credentials = Buffer.from(`${env("TELEGRAM_CLIENT_ID")}:${env("TELEGRAM_CLIENT_SECRET")}`).toString("base64");
+  const tokenResponse = await fetch("https://oauth.telegram.org/token", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Authorization": `Basic ${credentials}`
+    },
+    body: form
+  });
+  if (!tokenResponse.ok) return reply.code(401).send({ error: "TELEGRAM_CODE_EXCHANGE_FAILED" });
+  const tokens = await tokenResponse.json() as { id_token?: string };
+  if (!tokens.id_token) return reply.code(401).send({ error: "TELEGRAM_ID_TOKEN_MISSING" });
+  const { payload } = await jwtVerify(tokens.id_token, telegramJwks, {
+    issuer: "https://oauth.telegram.org",
+    audience: env("TELEGRAM_CLIENT_ID")
+  });
+  if (typeof payload.sub !== "string" || payload.nonce !== body.data.nonce) {
+    return reply.code(401).send({ error: "TELEGRAM_ID_TOKEN_INVALID" });
+  }
+  const user = await resolveSocialIdentity({
+    provider: "telegram",
+    subject: payload.sub,
+    email: null,
+    displayName: typeof payload.name === "string" ? payload.name : (typeof payload.preferred_username === "string" ? payload.preferred_username : "CHIRP Member"),
+    avatarUrl: typeof payload.picture === "string" ? payload.picture : null
+  });
+  return reply.send(await issueSession(user));
+});
+
 app.post("/v1/auth/telegram", async (request, reply) => {
   const body = z.object({ idToken: z.string().min(20) }).safeParse(request.body);
   if (!body.success || !env("TELEGRAM_CLIENT_ID")) return reply.code(503).send({ error: "TELEGRAM_AUTH_NOT_CONFIGURED" });
