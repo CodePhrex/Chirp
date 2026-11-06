@@ -3,7 +3,6 @@ package com.codephrex.chirp
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -32,8 +31,5 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun ChirpTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = ChirpColors,
-        content = content
-    )
+    MaterialTheme(colorScheme = ChirpColors, content = content)
 }
