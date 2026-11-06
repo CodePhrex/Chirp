@@ -4,8 +4,8 @@
     <application
         android:allowBackup="false"
         android:label="CHIRP"
-        android:icon="@drawable/ic_chirp_launcher"
-        android:roundIcon="@drawable/ic_chirp_launcher"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.Chirp">
         <meta-data android:name="com.facebook.sdk.ApplicationId" android:value="${facebookAppId}" />
