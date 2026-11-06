@@ -110,3 +110,10 @@ Acceptance: selecting an authorized contact displays their portrait within the O
 Implemented on `feature/chirp-orb-experience`: multiple locally saved contact entries; circular photo/initial thumbnails; selection state; crossfade transition between contact-focused Orb compositions; system Photo Picker; photo replacement/clearing; contact removal; local persistence; downsampled image decoding; and accessibility announcement of the focused contact name.
 
 This is a prototype increment, not completion of G1c. Remaining work includes authenticated contacts and invitations, backend profile-photo authorization/storage/sync, live caller and group participant focus, robust loading/unavailable-photo states, and automated UI/device verification. The existing Orb design and outer geometry must remain unchanged.
+
+
+## G1d — Connection animation and authentication foundation
+
+Implemented prototype increment: Orb states for CONNECTING → AUTHENTICATING → ESTABLISHING → CONNECTED → COMPLETED plus DISCONNECTED; state-driven progress arc; one-shot completion halo; accessible descriptions; reduced-motion behavior; Home visual sequence preview; subtle CHIRP wordmark watermark behind the Orb. Added Android email/password registration/login UI, encrypted session persistence using Android Keystore, and a TypeScript/Fastify API foundation for email/password plus server-side Google, Facebook and Telegram token validation.
+
+Remaining before authentication is operational: deploy the API and PostgreSQL; configure HTTPS and CHIRP_API_BASE_URL; configure provider credentials; implement Android Google Credential Manager, Facebook SDK and Telegram OIDC authorization-code/PKCE acquisition; complete email verification, password recovery, explicit provider linking/unlinking and account/session controls; test on physical devices and CI. The wordmark watermark is a temporary typographic brand treatment; replace it with the final approved CHIRP logo asset when supplied/approved.
