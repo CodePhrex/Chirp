@@ -2,6 +2,7 @@ package com.codephrex.chirp.orb
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OrbStateTest {
@@ -9,8 +10,8 @@ class OrbStateTest {
     fun everyStateHasAccessibleDescriptionAndPrompt() {
         OrbState.entries.forEach { state ->
             assertNotEquals(state.name, state.description)
-            assert(state.description.isNotBlank())
-            assert(state.prompt.isNotBlank())
+            assertTrue(state.description.isNotBlank())
+            assertTrue(state.prompt.isNotBlank())
         }
     }
 
@@ -22,7 +23,7 @@ class OrbStateTest {
 
     @Test
     fun transmittingPreviewClearlyDisclaimsLiveAudio() {
-        assert(OrbState.TRANSMITTING.title.contains("Demo"))
-        assert(OrbState.TRANSMITTING.description.contains("No microphone"))
+        assertTrue(OrbState.TRANSMITTING.title.contains("Demo"))
+        assertTrue(OrbState.TRANSMITTING.description.contains("No microphone"))
     }
 }
