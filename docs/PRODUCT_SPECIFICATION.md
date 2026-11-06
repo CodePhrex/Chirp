@@ -95,6 +95,36 @@ See [ORB_EXPERIENCE.md](ORB_EXPERIENCE.md) for detailed state, motion, accessibi
 ### Channels
 Public channels are discoverable and joinable under published policies. Private channels are hidden from public discovery and require invitation or authorization. Channel configuration includes name, description, category, owner, moderators, membership policy, participant limit, transmission policy, notification preferences and security mode.
 
+### Inline Chirp Code links in feed and chat
+
+When a member includes a valid channel Chirp Code in a feed post or chat message, CHIRP automatically recognizes and renders the code as a styled, interactive channel reference rather than leaving it as plain text. The same parser and renderer must be reused across feed posts, direct messages, group messages and channel chat.
+
+**Rendering and interaction**
+- Detect only complete, syntactically valid channel-code tokens using the canonical, versioned Chirp Code format. Do not turn arbitrary words, personal Chirp Numbers or malformed strings into channel links.
+- Render recognized channel codes as a branded inline chip or compact rich preview with a channel/link icon, resolved channel name and a clear tap affordance. Preserve surrounding message text, punctuation, line wrapping and accessibility reading order.
+- Where message context and permissions allow, enrich the inline code with a compact preview (channel name, public/private indicator and availability). Do not reveal private channel metadata to unauthorized viewers.
+- Tapping opens a channel preview/details surface. Show the channel identity, description and relevant access requirements before presenting the appropriate action: Join Channel for joinable public channels, Request Access or Enter Invitation for protected channels, or Open Channel for existing members.
+- Joining is always an explicit user action. Resolving or tapping a code must never silently join a channel, start listening, open the microphone or begin transmitting.
+- After successful server-authorized joining, navigate into the channel and update the selected communication destination. The user must separately initiate PTT.
+- Invalid, deleted, unavailable, blocked, restricted and private-to-viewer codes receive safe fallback rendering and messaging. Do not expose whether a private channel exists when policy requires an indistinguishable response.
+- Keep the original code text copyable and selectable. Support long-press copy/share where appropriate; shared codes must respect channel invitation and visibility policy.
+
+**Server and security contract**
+- The client parses candidate tokens locally for presentation, but the server is authoritative for normalization, code resolution, channel state, visibility, membership, invitation policy and join authorization.
+- A Chirp Code is an address, not a bearer credential or membership token. Possession of a code never bypasses channel policy, blocking, moderation, subscription limits or owner approval.
+- Resolve and authorize at tap/preview/join time; do not trust stale previews or cached membership. Rate-limit lookup and join attempts and apply anti-enumeration controls.
+- Treat message text as untrusted input. Escape/render text safely, prevent arbitrary URL or deep-link execution, and only create app-internal channel actions from validated server-resolved destinations.
+- If a message contains multiple valid codes, render each independently without duplicating previews or triggering automatic network joins.
+
+**Acceptance criteria**
+1. A valid channel Chirp Code posted in feed or chat is automatically styled and accessible as a tappable channel reference.
+2. The same code-rendering component and normalization rules are used in feed, direct chat, group chat and channel chat.
+3. Tapping opens a preview; joining requires a separate explicit action and server authorization.
+4. Private-channel details are not exposed to unauthorized users; invalid/private/restricted outcomes follow the anti-enumeration policy.
+5. Code lookup never activates microphone capture, listening or PTT.
+6. Message text remains readable, copyable and safe when codes are adjacent to punctuation, repeated or malformed.
+7. Unit/UI tests cover token parsing, multiple codes, punctuation, case/normalization, accessibility, unavailable codes, authorization failures and offline behavior.
+
 ### Private parties
 Create temporary or persistent invitation-only groups; invite by in-app contact, one-time link or code; revoke invitations; remove members; transfer ownership; assign moderators; lock membership; close/archive parties; display participants and active speaker.
 
@@ -367,3 +397,19 @@ The Home Orb now has explicit visual stages for Connecting, Authenticating, Esta
 The repository now includes an initial TypeScript/Fastify authentication API foundation with email/password registration and login, Argon2id password hashing, server-side Google ID-token verification, Facebook access-token validation, Telegram OIDC ID-token validation, stable provider-subject mapping, permanent CHIRP Number assignment, short-lived access tokens, rotating refresh tokens and session revocation. Android now has an email/password registration/login screen and encrypted local session storage backed by Android Keystore.
 
 **Provider implementation status:** Android Google Credential Manager sign-in, Facebook Login SDK sign-in and Telegram OIDC Authorization Code + PKCE browser handoff are now connected to server token-validation/exchange endpoints. They require registered provider credentials, exact redirect configuration and a deployed HTTPS API. Email verification, password recovery, explicit provider link/unlink, device management and account deletion remain outstanding. Do not describe the authentication system as production-ready until these flows and security tests are complete.
+
+
+### Home screen — Main Activity Feed directly beneath the Orb
+
+The Home screen must include the primary **Main Activity Feed immediately below the official CHIRP Orb**. This is a core Home-screen region, not a separate tab or a screen users must navigate away to find.
+
+- Preserve the hierarchy: CHIRP header/user bar → Orb and current contact focus/status → **Main Activity Feed directly beneath the Orb**.
+- The feed is the central stream for relevant activity from the user's CHIRP circle: contact updates, channel/party activity, invitations, replies/reactions and other supported social/communication events.
+- Feed entries should show clear author identity, avatar/flag where visibility permits, event/content, timestamp and relevant action affordances. Support text posts and interactive Chirp Code references; valid channel codes render as branded clickable references and open a safe preview before any explicit join/request action.
+- Provide a clear composer entry point for the user's own update/post. Publishing must have an explicit action and truthful success/error/offline states.
+- Support loading, empty, refresh, pagination, offline, deleted/expired content, blocked/muted users and moderation/report states. Do not fabricate activity or display prototype placeholders as live network events.
+- Respect account privacy, audience selection, blocks, mutes, visibility and server authorization. Private channel/party metadata must never leak into a feed item visible to unauthorized users.
+- Keep the Orb visually dominant and preserve its approved liquid-droplet identity. Feed cards begin directly below it, use the existing premium dark CHIRP visual language, and remain readable on compact phone screens. Avoid placing another large hero/header between the Orb and feed.
+- The first implementation may use clearly labeled local/demo data only if the UI identifies it as preview content. Production feed delivery requires authenticated backend event/post APIs, pagination, authorization and moderation controls.
+
+**Acceptance criteria:** Home visibly renders the Main Activity Feed immediately below the Orb; the feed scrolls naturally with the Home content; feed actions do not disrupt Orb/PTT controls; empty/loading/offline/error states are distinct; interactive Chirp Codes resolve only through authorized APIs and never auto-join or activate the microphone; accessibility and compact-screen layouts are verified.

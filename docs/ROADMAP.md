@@ -117,3 +117,12 @@ This is a prototype increment, not completion of G1c. Remaining work includes au
 Implemented prototype increment: Orb states for CONNECTING → AUTHENTICATING → ESTABLISHING → CONNECTED → COMPLETED plus DISCONNECTED; state-driven progress arc; one-shot completion halo; accessible descriptions; reduced-motion behavior; Home visual sequence preview; subtle CHIRP wordmark watermark behind the Orb. Added Android email/password registration/login UI, encrypted session persistence using Android Keystore, and a TypeScript/Fastify API foundation for email/password plus server-side Google, Facebook and Telegram token validation.
 
 Remaining before authentication is operational: deploy the API and PostgreSQL; configure HTTPS and CHIRP_API_BASE_URL; register and supply Google, Facebook and Telegram provider credentials/redirect settings; complete email verification, password recovery, explicit provider linking/unlinking and account/session controls; test all provider flows on physical devices and CI. The wordmark watermark is a temporary typographic brand treatment; replace it with the final approved CHIRP logo asset when supplied/approved.
+
+## G1e — Interactive Chirp Code references in feed and chat
+
+Implement a shared message-text parser and Compose renderer that detects valid channel Chirp Codes and styles them as tappable channel references in feed posts, direct messages, group messages and channel chat. Resolve codes through the authenticated server API; show a safe channel preview and explicit Join / Request Access / Open Channel actions. On authorized join, navigate into the channel and set it as the active destination. Preserve normal message text and copy behavior. No code lookup or link tap may start listening, open the microphone or transmit.
+
+Acceptance: identical parser/renderer behavior across all message surfaces; valid codes are styled and accessible; malformed/personal codes are not incorrectly linked; private channel metadata is protected; joining requires explicit confirmation and server authorization; lookup is rate-limited and anti-enumeration protected; UI/unit tests cover punctuation, multiple codes, normalization, offline, stale previews and authorization failures.
+
+**Dependency note:** the current Android prototype does not yet contain production feed/chat surfaces or a deployed channel registry/lookup/join API. Build the reusable renderer and message model as part of the feed/chat increment, and connect it to the authoritative channel services rather than simulating successful joins.
+

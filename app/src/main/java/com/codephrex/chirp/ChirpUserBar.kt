@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.dp
 data class UserBarDestination(val title: String, val subtitle: String, val icon: String)
 
 val userBarDestinations = listOf(
-    UserBarDestination("Contacts", "People, profile photos and Orb contact focus", "◎"),
     UserBarDestination("Profile", "Identity, avatar and country flags", "◉"),
     UserBarDestination("Sign in / Sign out", "Account access and active sessions", "⇥"),
     UserBarDestination("User preferences", "Presence, notifications, privacy and audio", "☷"),
