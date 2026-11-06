@@ -1,0 +1,53 @@
+# CHIRP Development Roadmap
+
+**Current status:** Phase 0 — repository/product foundation.
+
+A phase is complete only when acceptance criteria are demonstrated by tests or reproducible manual test records. Mock screens and placeholder services do not count as completed functionality.
+
+## G0 — Repository and engineering foundation
+Deliver product/architecture docs, Android Gradle foundation, backend TypeScript foundation, formatting/lint/test conventions, GitHub Actions CI, dependency/secret scanning and versioning conventions.
+
+Acceptance: clean checkout builds in documented environment; CI runs on PRs; no credentials committed; setup is reproducible.
+
+## G1 — Android shell and identity
+Deliver premium theme/design tokens, launch experience/navigation, Home/Contacts/Channels/Parties/Profile shells, registration/sign-in/recovery/profile APIs, session lifecycle and secure local storage.
+
+Acceptance: navigation/auth work on physical Android device; loading/empty/offline/error states handled; UI tests cover primary flows.
+
+## G2 — Direct one-to-one PTT
+Deliver WebRTC client, signaling/session lifecycle, audio focus/routing, server-authoritative floor acquire/release, connection quality and speaker states.
+
+Acceptance: two independent devices exchange live audio; simultaneous PTT requests resolve correctly; release/cancel/interruption/network loss stop or recover capture safely; latency/reliability are measured.
+
+## G3 — Channels and parties
+Deliver public discovery/membership, private invitations/authorization, multi-user routing, party membership and moderator permissions.
+
+Acceptance: authorized members communicate; unauthorized users cannot join/receive protected media; removal affects future access; floor policy handles concurrent requests.
+
+## G4 — Security and privacy
+Deliver documented media E2EE/key lifecycle, device identity/revocation, group key changes, audit/abuse-report flows and retention/deletion controls.
+
+Acceptance: tests cover key rotation, revoked members, replay and unauthorized access; no private plaintext is exposed to SFU/backend when E2EE is claimed; independent security review before public E2EE marketing.
+
+## G5 — Background operation and devices
+Deliver supported Android foreground-service behavior, persistent communication notification, push signaling, Bluetooth/wired headset support, route changes and reconnection.
+
+Acceptance: supported locked-screen/background scenarios work; OS restrictions are respected; route changes do not leave microphone capture running unexpectedly.
+
+## G6 — Subscription and monetization
+Deliver Google Play Billing, backend purchase verification, entitlement state machine, renewal/grace/cancel/refund/expiration handling and paywall/subscription UI.
+
+Acceptance: client cannot grant premium entitlements; purchase lifecycle is verified server-side; entitlements recover after reinstall/device changes.
+
+## G7 — Self-hosted deployment and operations
+Deliver Docker Compose, installer/update/backup/restore/health scripts, TLS/TURN/media config, monitoring/logging and operations documentation.
+
+Acceptance: clean host install succeeds; restore is demonstrated; health checks detect unavailable dependencies; upgrade/rollback tested.
+
+## G8 — Public release
+Deliver release APK/AAB, store listing/privacy disclosures, support and abuse-reporting channels, load/security/compatibility testing and production monitoring.
+
+Acceptance: critical defects resolved; privacy/security claims match implementation; billing/moderation/deletion/support operational; release artifacts reproducible and securely signed.
+
+## Change management
+Keep phases in small PRs. Each PR states scope, tests, limitations, migration impacts and documentation updates. Tag releases only after release workflow and acceptance checks pass.
