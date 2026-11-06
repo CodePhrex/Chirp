@@ -1,7 +1,20 @@
 # CHIRP Orb Experience Specification
 
-**Status:** Approved product direction; implementation pending  
+**Status:** OFFICIAL CHIRP BRAND STANDARD — user-approved liquid-droplet Orb concept; renderer implementation pending  
 **Target phase:** G1 Android shell and identity, with live communication bindings added in G2/G3 and background notifications in G5.
+
+## Official brand approval and visual reference
+
+The user has explicitly approved the generated CHIRP Orb concept artwork showing the glossy, high-tech blue/cyan liquid-droplet forms across idle, transmitting, receiving, active-connection, transition and relaxed states. This concept is the canonical visual reference for the CHIRP Orb and supersedes prior rigid/glass-sphere interpretations.
+
+**Canonical appearance:** dark navy/near-black environment; deep cobalt-blue translucent liquid body; brilliant electric-cyan rim and internal highlights; glossy reflective/refraction-rich surface; smooth organic droplet silhouette at rest; expressive but controlled fluid deformation during two-way communication.
+
+**Brand governance:**
+- Treat this visual direction as official CHIRP branding across Home, feed/channel context, active communication screens, onboarding and future promotional/product imagery.
+- Preserve the same material, lighting language, palette, silhouette character and fluid-motion vocabulary across all surfaces. Do not introduce alternate orb styles, unrelated colors, cartoon droplets or generic blob shapes.
+- State-specific deformation may vary, but the Orb must remain recognizably the same CHIRP liquid entity and settle back to the approved natural resting form.
+- The approved concept board is a visual reference, not a production-ready source asset. Do not crop a poster panel and represent it as the final reusable app asset. Create a clean standalone master Orb asset/render and implementation from this specification while matching the approved reference.
+- Do not alter the approved design direction without explicit user approval.
 
 ## Purpose
 
