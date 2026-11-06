@@ -13,9 +13,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -23,7 +26,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.cos
 import kotlin.math.min
+import kotlin.math.sin
 
 @Composable
 fun ChirpOrb(
@@ -34,33 +39,45 @@ fun ChirpOrb(
     onClick: (() -> Unit)? = null
 ) {
     val pulse: Float
-    val ring: Float
+    val rotation: Float
+    val orbit: Float
 
     if (reduceMotion) {
         pulse = 1f
-        ring = 0.2f
+        rotation = 0f
+        orbit = 0f
     } else {
         val transition = rememberInfiniteTransition(label = "chirp-orb")
         val animatedPulse by transition.animateFloat(
-            initialValue = 0.94f,
-            targetValue = 1.04f,
+            initialValue = 0.97f,
+            targetValue = 1.035f,
             animationSpec = infiniteRepeatable(
-                animation = tween(2200, easing = FastOutSlowInEasing),
+                animation = tween(2400, easing = FastOutSlowInEasing),
                 repeatMode = RepeatMode.Reverse
             ),
-            label = "orb-pulse"
+            label = "core-breathe"
         )
-        val animatedRing by transition.animateFloat(
-            initialValue = 0.12f,
-            targetValue = 0.42f,
+        val animatedRotation by transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
             animationSpec = infiniteRepeatable(
-                animation = tween(1800, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse
+                animation = tween(18000, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Restart
             ),
-            label = "orb-ring"
+            label = "orbital-rotation"
+        )
+        val animatedOrbit by transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(7200, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "satellite-orbit"
         )
         pulse = animatedPulse
-        ring = animatedRing
+        rotation = animatedRotation
+        orbit = animatedOrbit
     }
 
     Box(
@@ -76,53 +93,139 @@ fun ChirpOrb(
         Canvas(Modifier.matchParentSize()) {
             val radius = min(size.width, size.height) / 2f
             val center = this.center
+            val accent = state.color
+            val faint = accent.copy(alpha = 0.16f)
 
-            drawCircle(
-                color = state.color.copy(alpha = ring * 0.28f),
-                radius = radius * (0.84f + ring * 0.16f),
-                center = center,
-                style = Stroke(width = 1.5.dp.toPx())
-            )
-            drawCircle(
-                color = state.color.copy(alpha = 0.10f),
-                radius = radius * 0.76f,
-                center = center,
-                style = Stroke(width = 1.dp.toPx())
-            )
+            // Diffuse atmospheric glow behind the instrument.
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.95f),
-                        state.color.copy(alpha = 0.95f),
-                        Color(0xFF1765B8).copy(alpha = 0.92f),
-                        Color(0xFF0A1930)
-                    ),
-                    center = center.copy(
-                        x = center.x - radius * 0.25f,
-                        y = center.y - radius * 0.30f
-                    ),
-                    radius = radius * 1.18f
+                    colors = listOf(accent.copy(alpha = 0.22f), accent.copy(alpha = 0.055f), Color.Transparent),
+                    center = center,
+                    radius = radius * 0.98f
                 ),
-                radius = radius * 0.62f * pulse,
+                radius = radius * 0.98f,
+                center = center
+            )
+
+            // Fine outer guide rings.
+            drawCircle(color = Color.White.copy(alpha = 0.13f), radius = radius * 0.91f, center = center, style = Stroke(1.dp.toPx()))
+            drawCircle(color = faint, radius = radius * 0.83f, center = center, style = Stroke(1.dp.toPx()))
+            drawCircle(color = Color.White.copy(alpha = 0.07f), radius = radius * 0.72f, center = center, style = Stroke(0.7.dp.toPx()))
+
+            // Rotating segmented telemetry ring.
+            rotate(rotation, pivot = center) {
+                drawArc(
+                    color = accent.copy(alpha = 0.9f),
+                    startAngle = 205f,
+                    sweepAngle = 92f,
+                    useCenter = false,
+                    topLeft = Offset(center.x - radius * 0.88f, center.y - radius * 0.88f),
+                    size = androidx.compose.ui.geometry.Size(radius * 1.76f, radius * 1.76f),
+                    style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round)
+                )
+                drawArc(
+                    color = Color.White.copy(alpha = 0.62f),
+                    startAngle = 24f,
+                    sweepAngle = 42f,
+                    useCenter = false,
+                    topLeft = Offset(center.x - radius * 0.88f, center.y - radius * 0.88f),
+                    size = androidx.compose.ui.geometry.Size(radius * 1.76f, radius * 1.76f),
+                    style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
+                )
+                drawArc(
+                    color = accent.copy(alpha = 0.38f),
+                    startAngle = 92f,
+                    sweepAngle = 34f,
+                    useCenter = false,
+                    topLeft = Offset(center.x - radius * 0.88f, center.y - radius * 0.88f),
+                    size = androidx.compose.ui.geometry.Size(radius * 1.76f, radius * 1.76f),
+                    style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
+                )
+
+                // Instrument calibration marks around the perimeter.
+                for (index in 0 until 48) {
+                    val angle = Math.toRadians(index * 7.5)
+                    val major = index % 4 == 0
+                    val inner = radius * if (major) 0.76f else 0.785f
+                    val outer = radius * 0.82f
+                    val start = Offset(center.x + cos(angle).toFloat() * inner, center.y + sin(angle).toFloat() * inner)
+                    val end = Offset(center.x + cos(angle).toFloat() * outer, center.y + sin(angle).toFloat() * outer)
+                    drawLine(
+                        color = if (major) accent.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.22f),
+                        start = start,
+                        end = end,
+                        strokeWidth = if (major) 1.5.dp.toPx() else 0.7.dp.toPx()
+                    )
+                }
+            }
+
+            // Inner energy chamber: dark glass shell and luminous volume.
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFF294C70), Color(0xFF102943), Color(0xFF071321)),
+                    center = center.copy(x = center.x - radius * 0.18f, y = center.y - radius * 0.24f),
+                    radius = radius * 0.74f
+                ),
+                radius = radius * 0.65f * pulse,
                 center = center
             )
             drawCircle(
-                color = Color.White.copy(alpha = 0.16f),
-                radius = radius * 0.49f * pulse,
+                color = accent.copy(alpha = 0.5f),
+                radius = radius * 0.65f * pulse,
                 center = center,
-                style = Stroke(width = 1.dp.toPx())
+                style = Stroke(width = 1.7.dp.toPx())
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color.White.copy(alpha = 0.55f), Color.Transparent),
-                    center = center.copy(
-                        x = center.x - radius * 0.22f,
-                        y = center.y - radius * 0.30f
-                    ),
+                    colors = listOf(Color.White.copy(alpha = 0.78f), accent.copy(alpha = 0.62f), Color.Transparent),
+                    center = center.copy(x = center.x - radius * 0.22f, y = center.y - radius * 0.28f),
                     radius = radius * 0.58f
                 ),
-                radius = radius * 0.60f,
+                radius = radius * 0.56f * pulse,
                 center = center
+            )
+
+            // Floating orbital satellites.
+            val satelliteRadius = radius * 0.79f
+            for (index in 0 until 3) {
+                val angle = Math.toRadians((orbit + index * 120f).toDouble())
+                val point = Offset(
+                    center.x + cos(angle).toFloat() * satelliteRadius,
+                    center.y + sin(angle).toFloat() * satelliteRadius
+                )
+                drawCircle(color = accent.copy(alpha = 0.18f), radius = 7.dp.toPx(), center = point)
+                drawCircle(color = Color.White.copy(alpha = 0.92f), radius = 2.2.dp.toPx(), center = point)
+            }
+
+            // Bright central signal nucleus and concentric signal waves.
+            drawCircle(
+                color = accent.copy(alpha = 0.22f),
+                radius = radius * 0.28f * pulse,
+                center = center
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color.White, accent, Color(0xFF168DCC), Color.Transparent),
+                    center = center,
+                    radius = radius * 0.25f
+                ),
+                radius = radius * 0.22f * pulse,
+                center = center
+            )
+            drawCircle(
+                color = Color.White.copy(alpha = 0.8f),
+                radius = radius * 0.12f,
+                center = center,
+                style = Stroke(width = 1.dp.toPx())
+            )
+            drawArc(
+                color = Color.White.copy(alpha = 0.62f),
+                startAngle = 205f,
+                sweepAngle = 130f,
+                useCenter = false,
+                topLeft = Offset(center.x - radius * 0.43f, center.y - radius * 0.43f),
+                size = androidx.compose.ui.geometry.Size(radius * 0.86f, radius * 0.86f),
+                style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
             )
         }
     }
