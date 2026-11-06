@@ -42,6 +42,7 @@ fun ChirpOrb(
     reduceMotion: Boolean = false,
     diameter: Dp = 236.dp,
     contactPortrait: ImageBitmap? = null,
+    focusedContactName: String? = null,
     onClick: (() -> Unit)? = null
 ) {
     val pulse: Float
@@ -91,7 +92,7 @@ fun ChirpOrb(
             .size(diameter)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .semantics {
-                contentDescription = "CHIRP communication orb. Tap to expand the current status prompt."
+                contentDescription = focusedContactName?.let { "CHIRP communication orb focused on $it. Contact portrait is shown inside the Orb." } ?: "CHIRP communication orb. Tap to expand the current status prompt."
                 stateDescription = state.description
                 liveRegion = LiveRegionMode.Polite
             }
