@@ -397,3 +397,19 @@ The Home Orb now has explicit visual stages for Connecting, Authenticating, Esta
 The repository now includes an initial TypeScript/Fastify authentication API foundation with email/password registration and login, Argon2id password hashing, server-side Google ID-token verification, Facebook access-token validation, Telegram OIDC ID-token validation, stable provider-subject mapping, permanent CHIRP Number assignment, short-lived access tokens, rotating refresh tokens and session revocation. Android now has an email/password registration/login screen and encrypted local session storage backed by Android Keystore.
 
 **Provider implementation status:** Android Google Credential Manager sign-in, Facebook Login SDK sign-in and Telegram OIDC Authorization Code + PKCE browser handoff are now connected to server token-validation/exchange endpoints. They require registered provider credentials, exact redirect configuration and a deployed HTTPS API. Email verification, password recovery, explicit provider link/unlink, device management and account deletion remain outstanding. Do not describe the authentication system as production-ready until these flows and security tests are complete.
+
+
+### Home screen — Main Activity Feed directly beneath the Orb
+
+The Home screen must include the primary **Main Activity Feed immediately below the official CHIRP Orb**. This is a core Home-screen region, not a separate tab or a screen users must navigate away to find.
+
+- Preserve the hierarchy: CHIRP header/user bar → Orb and current contact focus/status → **Main Activity Feed directly beneath the Orb**.
+- The feed is the central stream for relevant activity from the user's CHIRP circle: contact updates, channel/party activity, invitations, replies/reactions and other supported social/communication events.
+- Feed entries should show clear author identity, avatar/flag where visibility permits, event/content, timestamp and relevant action affordances. Support text posts and interactive Chirp Code references; valid channel codes render as branded clickable references and open a safe preview before any explicit join/request action.
+- Provide a clear composer entry point for the user's own update/post. Publishing must have an explicit action and truthful success/error/offline states.
+- Support loading, empty, refresh, pagination, offline, deleted/expired content, blocked/muted users and moderation/report states. Do not fabricate activity or display prototype placeholders as live network events.
+- Respect account privacy, audience selection, blocks, mutes, visibility and server authorization. Private channel/party metadata must never leak into a feed item visible to unauthorized users.
+- Keep the Orb visually dominant and preserve its approved liquid-droplet identity. Feed cards begin directly below it, use the existing premium dark CHIRP visual language, and remain readable on compact phone screens. Avoid placing another large hero/header between the Orb and feed.
+- The first implementation may use clearly labeled local/demo data only if the UI identifies it as preview content. Production feed delivery requires authenticated backend event/post APIs, pagination, authorization and moderation controls.
+
+**Acceptance criteria:** Home visibly renders the Main Activity Feed immediately below the Orb; the feed scrolls naturally with the Home content; feed actions do not disrupt Orb/PTT controls; empty/loading/offline/error states are distinct; interactive Chirp Codes resolve only through authorized APIs and never auto-join or activate the microphone; accessibility and compact-screen layouts are verified.
