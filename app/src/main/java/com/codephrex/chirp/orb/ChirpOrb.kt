@@ -60,7 +60,7 @@ fun ChirpOrb(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(3200, easing = FastOutSlowInEasing),
+            animation = tween(1900, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "droplet-breath"
@@ -69,7 +69,7 @@ fun ChirpOrb(
         initialValue = -1f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(2100, easing = FastOutSlowInEasing),
+            animation = tween(2800, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "surface-flow"
@@ -128,8 +128,12 @@ fun ChirpOrb(
             val r = minOf(size.width, size.height) * 0.425f
             val exchange = (transmit - receive).coerceIn(-1f, 1f)
             val pressure = (transmit + receive).coerceIn(0f, 1f)
-            val lean = (exchange * 0.105f + connect * 0.018f) * motion
-            val pulse = 1f + (phase - 0.5f) * 0.018f * motion
+            // The resting Orb is alive even before a session starts. Active voice
+            // pressure adds a larger, elastic contour change without replacing the silhouette.
+            val idleFlow = drift * 0.055f * motion
+            val idleBreath = (phase - 0.5f) * 0.055f * motion
+            val lean = (exchange * 0.22f + idleFlow + connect * 0.035f) * motion
+            val pulse = 1f + idleBreath + pressure * 0.035f * motion
 
             // CHIRP signature droplet: larger, brighter and unmistakable at home-screen scale.\n            // The liquid body remains the primary focal point in every state.\n            // Deep atmospheric halo: luminous energy remains close to the body.
             drawCircle(
@@ -147,6 +151,33 @@ fun ChirpOrb(
                 center = Offset(cx, cy)
             )
 
+            // A layered atmospheric corona makes the signature mark read clearly
+            // against the dark home surface, while the moving arcs remain subordinate.
+            if (!reduceMotion) {
+                repeat(3) { ring ->
+                    val ringRadius = r * (1.19f + ring * 0.105f + sin((phase * 6.283f + ring).toDouble()).toFloat() * 0.012f)
+                    drawCircle(
+                        color = Color(0xFF36D9FF).copy(alpha = 0.16f - ring * 0.035f + pressure * 0.05f),
+                        radius = ringRadius,
+                        center = Offset(cx, cy),
+                        style = Stroke(width = (1.15f - ring * 0.18f).dp.toPx())
+                    )
+                }
+                val sweep = Path().apply {
+                    moveTo(cx - r * 1.34f, cy + r * 0.12f)
+                    cubicTo(cx - r * 0.72f, cy - r * 1.38f, cx + r * 0.86f, cy - r * 1.30f, cx + r * 1.34f, cy - r * 0.10f)
+                }
+                drawPath(
+                    sweep,
+                    Brush.linearGradient(
+                        listOf(Color.Transparent, Color(0xFF7DEEFF).copy(alpha = 0.72f), Color.Transparent),
+                        start = Offset(cx - r * 1.3f, cy - r),
+                        end = Offset(cx + r * 1.3f, cy + r)
+                    ),
+                    style = Stroke(width = 2.1.dp.toPx())
+                )
+            }
+
             // Category-specific silhouettes. The material and state choreography remain shared.
             val body = when (style.category) {
                 OrbCategory.WATER -> Path().apply {
@@ -155,11 +186,27 @@ fun ChirpOrb(
                         cubicTo(cx - r * 0.45f, cy - r * 0.72f, cx + r * 0.15f, cy - r * 0.72f, cx + r, cy - r * 0.12f)
                         cubicTo(cx + r * 0.82f, cy + r * 0.92f, cx - r * 0.72f, cy + r * 0.92f, cx - r, cy - r * 0.20f)
                     } else {
-                        moveTo(cx + r * lean * 0.72f, cy - r * 1.12f * pulse)
-                        cubicTo(cx + r * 0.46f, cy - r * 1.10f, cx + r * 1.02f, cy - r * 0.78f, cx + r, cy + r * lean * 0.48f)
-                        cubicTo(cx + r * 1.12f, cy + r * 0.43f, cx + r * 0.76f, cy + r * 0.98f, cx - r * lean * 0.16f, cy + r * 1.04f)
-                        cubicTo(cx - r * 0.72f, cy + r, cx - r * 1.10f, cy + r * 0.48f, cx - r, cy - r * lean * 0.38f)
-                        cubicTo(cx - r, cy - r * 0.68f, cx - r * 0.46f, cy - r * 1.08f, cx + r * lean * 0.72f, cy - r * 1.12f * pulse)
+                        moveTo(cx + r * lean * 0.72f, cy - r * (1.16f + idleBreath * 0.35f) * pulse)
+                        cubicTo(
+                            cx + r * (0.40f + idleFlow * 0.35f), cy - r * 1.14f,
+                            cx + r * (1.08f + pressure * 0.08f), cy - r * (0.78f - pressure * 0.05f),
+                            cx + r * (0.98f + lean * 0.42f), cy + r * lean * 0.48f
+                        )
+                        cubicTo(
+                            cx + r * (1.16f + pressure * 0.06f), cy + r * (0.48f + pressure * 0.04f),
+                            cx + r * (0.72f - idleFlow * 0.25f), cy + r * 1.02f,
+                            cx - r * lean * 0.20f, cy + r * (1.08f + pressure * 0.045f)
+                        )
+                        cubicTo(
+                            cx - r * (0.78f - idleFlow * 0.25f), cy + r * 1.04f,
+                            cx - r * (1.12f - pressure * 0.04f), cy + r * (0.44f + pressure * 0.05f),
+                            cx - r * (0.98f - lean * 0.38f), cy - r * lean * 0.38f
+                        )
+                        cubicTo(
+                            cx - r * (1.02f + idleFlow * 0.20f), cy - r * 0.70f,
+                            cx - r * (0.44f + pressure * 0.05f), cy - r * 1.10f,
+                            cx + r * lean * 0.72f, cy - r * (1.16f + idleBreath * 0.35f) * pulse
+                        )
                     }
                     close()
                 }
@@ -280,6 +327,29 @@ fun ChirpOrb(
                 }
             }
 
+            // High-definition liquid caustics: several moving, translucent light
+            // ribbons create depth inside the droplet rather than a flat filled icon.
+            repeat(3) { band ->
+                val offset = (drift * 0.16f + band * 0.23f + phase * 0.10f) * motion
+                val caustic = Path().apply {
+                    moveTo(cx - r * 0.76f, cy + r * (-0.48f + offset))
+                    cubicTo(
+                        cx - r * 0.24f, cy + r * (-0.82f + offset + pressure * 0.12f),
+                        cx + r * 0.12f, cy + r * (-0.06f + offset - pressure * 0.10f),
+                        cx + r * 0.72f, cy + r * (-0.30f + offset)
+                    )
+                }
+                drawPath(
+                    caustic,
+                    Brush.linearGradient(
+                        listOf(Color.Transparent, Color(0xFFB8F7FF).copy(alpha = 0.25f + pressure * 0.18f), Color.Transparent),
+                        start = Offset(cx - r, cy),
+                        end = Offset(cx + r, cy)
+                    ),
+                    style = Stroke(width = (2.4f + band * 1.1f).dp.toPx())
+                )
+            }
+
             // Internal refraction: a curved cyan current and a darker lens edge.
             val current = Path().apply {
                 moveTo(cx - r * 0.72f + drift * r * 0.035f, cy - r * 0.08f)
@@ -352,6 +422,24 @@ fun ChirpOrb(
                     )
                 }
                 drawCircle(accent.copy(alpha = 0.88f), portraitRadius, Offset(cx, cy), style = Stroke(1.8.dp.toPx()))
+            }
+
+            // Small refractive glints travel around the surface to keep the idle
+            // mark visibly animated; they never imply that audio is being sent.
+            if (!reduceMotion) {
+                repeat(4) { particle ->
+                    val angle = phase * 6.283185f + particle * 1.570796f
+                    val orbit = r * (1.04f + particle * 0.035f)
+                    val point = Offset(
+                        cx + cos(angle.toDouble()).toFloat() * orbit,
+                        cy + sin(angle.toDouble()).toFloat() * orbit * 0.78f
+                    )
+                    drawCircle(
+                        Color(0xFFB8F7FF).copy(alpha = 0.68f - particle * 0.09f),
+                        radius = (2.2f - particle * 0.22f).dp.toPx(),
+                        center = point
+                    )
+                }
             }
 
             // Directional wave fronts: outward for transmit, inward for receive.
