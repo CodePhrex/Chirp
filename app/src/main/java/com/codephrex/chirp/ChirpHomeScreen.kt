@@ -37,6 +37,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Podcasts
 import androidx.compose.foundation.Image
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -194,22 +197,59 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                     label = { Text("Home") }
                 )
                 NavigationBarItem(
-                    selected = selectedTab == "Contacts",
-                    onClick = { selectedTab = "Contacts" },
-                    icon = { Icon(Icons.Outlined.People, contentDescription = "Contacts") },
-                    label = { Text("Contacts") }
+                    selected = selectedTab == "Chirp",
+                    onClick = { selectedTab = "Chirp" },
+                    icon = { Icon(Icons.Outlined.Mic, contentDescription = "Chirp") },
+                    label = { Text("Chirp") }
                 )
                 NavigationBarItem(
-                    selected = selectedTab == "Profile",
-                    onClick = { selectedTab = "Profile" },
-                    icon = { Icon(Icons.Outlined.AccountCircle, contentDescription = "Profile") },
-                    label = { Text("Profile") }
+                    selected = selectedTab == "Recent",
+                    onClick = { selectedTab = "Recent" },
+                    icon = { Icon(Icons.Outlined.History, contentDescription = "Recent") },
+                    label = { Text("Recent") }
+                )
+                NavigationBarItem(
+                    selected = selectedTab == "Channels",
+                    onClick = { selectedTab = "Channels" },
+                    icon = { Icon(Icons.Outlined.Podcasts, contentDescription = "Channels") },
+                    label = { Text("Channels") }
                 )
             }
         }
     ) { innerPadding ->
         Box(Modifier.fillMaxSize().padding(innerPadding)) {
-            if (selectedTab == "Contacts") {
+            if (selectedTab == "Chirp") {
+                Column(
+                    Modifier.fillMaxSize().background(Color(0xFF080E19)).padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text("CHIRP", color = Color(0xFF65DDF2), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 4.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Voice communication", color = Color(0xFFF5F7FA), fontSize = 18.sp)
+                    Text("Your push-to-talk experience will live here.", color = Color(0xFF94A3B8), fontSize = 13.sp)
+                }
+            } else if (selectedTab == "Recent") {
+                Column(
+                    Modifier.fillMaxSize().background(Color(0xFF080E19)).padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text("RECENT", color = Color(0xFF65DDF2), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Recent calls and voice activity will appear here.", color = Color(0xFF94A3B8), textAlign = TextAlign.Center)
+                }
+            } else if (selectedTab == "Channels") {
+                Column(
+                    Modifier.fillMaxSize().background(Color(0xFF080E19)).padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text("CHANNELS", color = Color(0xFF65DDF2), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Your channels and channel discovery will appear here.", color = Color(0xFF94A3B8), textAlign = TextAlign.Center)
+                }
+            } else if (selectedTab == "Contacts") {
                 ChirpContactsScreen(
                     contacts = contacts,
                     selectedContactId = selectedContactId,
