@@ -103,3 +103,10 @@ Acceptance: every user-bar destination is reachable and returns safely to Home; 
 Build the Contacts destination and contact profile-photo model; implement authorized contact selection and a current Orb-focus state. Integrate selected portrait imagery into the existing Orb inner energy chamber using clipped rendering, subtle signal tint and the existing Orb pulse animation. Add photo-picker flow, fallback/removal/loading/error states, accessibility labels and reduced-motion behavior. Preserve the approved Orb artwork and all outer geometry. Connect contact discovery, invitations, profile visibility and photo synchronization to the authenticated backend before treating contacts as production-ready.
 
 Acceptance: selecting an authorized contact displays their portrait within the Orb; portrait follows existing pulse treatment; removing/clearing selection restores the default Orb; no broad photo permission is required; hidden/blocked/deleted contacts cannot be surfaced; large or invalid images do not crash rendering; reduced-motion and TalkBack behavior are verified.
+
+
+### G1c prototype increment — local contact carousel and Orb focus
+
+Implemented on `feature/chirp-orb-experience`: multiple locally saved contact entries; circular photo/initial thumbnails; selection state; crossfade transition between contact-focused Orb compositions; system Photo Picker; photo replacement/clearing; contact removal; local persistence; downsampled image decoding; and accessibility announcement of the focused contact name.
+
+This is a prototype increment, not completion of G1c. Remaining work includes authenticated contacts and invitations, backend profile-photo authorization/storage/sync, live caller and group participant focus, robust loading/unavailable-photo states, and automated UI/device verification. The existing Orb design and outer geometry must remain unchanged.
