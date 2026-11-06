@@ -357,7 +357,7 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
             }
         }
 
-        Spacer(Modifier.height(34.dp))
+        Spacer(Modifier.height(22.dp))
         Text(
             "Your voice.\nYour circle.",
             color = Color(0xFFF5F7FA),
@@ -373,9 +373,9 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
             fontSize = 14.sp
         )
 
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(12.dp))
         Box(
-            modifier = Modifier.fillMaxWidth().height(270.dp),
+            modifier = Modifier.fillMaxWidth().height(350.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -425,11 +425,14 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                 ChirpOrb(
                     state = selectedState,
                     reduceMotion = reduceMotion,
-                    diameter = (focused?.orbSizeDp ?: 236f).dp,
-                    contactPortrait = focusedImage,
+                    // Home is the CHIRP brand stage: always render the approved
+                    // cobalt/cyan Liquid Drop. Per-contact styles remain selectable
+                    // in contact customization, but never replace the signature mark.
+                    diameter = 300.dp,
+                    contactPortrait = null,
                     focusedContactName = focused?.name,
-                    orbColor = Color(focused?.orbColor ?: 0xFF45D8F2L),
-                    style = OrbStyle.fromId(focused?.orbStyleId),
+                    orbColor = Color(0xFF45D8F2),
+                    style = OrbStyle.LIQUID_DROP,
                     onClick = { promptExpanded = !promptExpanded }
                 )
             }
