@@ -19,7 +19,17 @@ General acceptance: navigation/auth work on physical Android device; loading/emp
 ## G2 — Direct one-to-one PTT
 Deliver WebRTC client, signaling/session lifecycle, audio focus/routing, server-authoritative floor acquire/release, connection quality and speaker states.
 
+## G2a — Contacts and Recent Chirps
+Deliver searchable contact discovery, contact requests, QR/invite flows, favorites, presence preferences, block/report controls and direct-session entry points. Add a Recent Chirps timeline containing metadata-only session history, outcome states, duration, reconnect and deletion/clear-history controls.
+
+Acceptance: contact actions are authorized server-side; blocked users cannot initiate or receive contact invitations; history reflects server-confirmed session outcomes, is scoped to the authenticated account and supports deletion; no voice is recorded by default.
+
 Acceptance: two independent devices exchange live audio; simultaneous PTT requests resolve correctly; release/cancel/interruption/network loss stop or recover capture safely; latency/reliability are measured. Connect the orb to real requesting/granted/transmitting/receiving/busy/connecting events; do not use demo events in production.
+
+## G2b — Signature Chirp™ invitations
+Deliver the branded connection-request workflow: send invitation, push/in-app delivery, requester identity, Accept/Decline/Ignore actions, expiry, cancellation, duplicate suppression, per-contact mute, rate limits and abuse reporting. Create an original sound identity and pair it with the orb's incoming-invitation prompt. Notification actions revalidate server state. Acceptance joins/creates the authorized session but does not start microphone capture; the user must separately press to talk.
+
+Acceptance: delivery and action lifecycle are tested across foreground/background states; expired, revoked, blocked and duplicate invitations cannot be accepted; OS notification restrictions are handled gracefully; audible alert is never guaranteed; legal trademark clearance is completed before commercial use of Signature Chirp branding.
 
 ## G3 — Channels and parties
 Deliver public discovery/membership, private invitations/authorization, multi-user routing, party membership and moderator permissions.
