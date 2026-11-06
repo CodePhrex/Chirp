@@ -164,7 +164,7 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
 
     Scaffold(
         bottomBar = {
-            NavigationBar(containerColor = Color(0xFF0C1522)) {
+            NavigationBar(containerColor = Color(0xFF050B16), contentColor = Color(0xFF5BDDF8)) {
                 NavigationBarItem(
                     selected = selectedTab == "Home",
                     onClick = { selectedTab = "Home" },
@@ -294,34 +294,40 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
             .padding(horizontal = 22.dp, vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        Surface(
+            modifier = Modifier.fillMaxWidth().border(1.dp, Color(0xFF1D5A83), RoundedCornerShape(20.dp)),
+            color = Color(0xCC0A1A2D),
+            shape = RoundedCornerShape(20.dp)
         ) {
-            Column {
-                Text(
-                    "CHIRP",
-                    color = Color(0xFFF5F7FA),
-                    fontSize = 25.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 3.sp
-                )
-                Text(
-                    "INSTANTLY CONNECTED",
-                    color = Color(0xFF8294AD),
-                    fontSize = 9.sp,
-                    letterSpacing = 2.sp
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        "CHIRP",
+                        color = Color(0xFFF5FBFF),
+                        fontSize = 25.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 3.5.sp
+                    )
+                    Text(
+                        "INSTANTLY CONNECTED",
+                        color = Color(0xFF62DFFF),
+                        fontSize = 9.sp,
+                        letterSpacing = 2.sp
+                    )
+                }
+                ChirpUserBarMenu(
+                    nationalityFlag = nationality?.takeIf { showNationality }?.flag,
+                    homeCountryFlag = homeCountry?.takeIf { showHomeCountry }?.flag,
+                    onDestination = { destination ->
+                        if (destination == "Profile") selectedTab = "Profile"
+                        else activeUserBarDestination = destination
+                    }
                 )
             }
-            ChirpUserBarMenu(
-                nationalityFlag = nationality?.takeIf { showNationality }?.flag,
-                homeCountryFlag = homeCountry?.takeIf { showHomeCountry }?.flag,
-                onDestination = { destination ->
-                    if (destination == "Profile") selectedTab = "Profile"
-                    else activeUserBarDestination = destination
-                }
-            )
         }
 
         Spacer(Modifier.height(34.dp))
@@ -384,8 +390,8 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            color = Color(0xFF101A29),
-            shape = RoundedCornerShape(14.dp)
+            color = Color(0xFF0B1B30),
+            shape = RoundedCornerShape(16.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
