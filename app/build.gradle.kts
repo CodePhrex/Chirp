@@ -8,7 +8,19 @@ android {
     namespace = "com.codephrex.chirp"
     compileSdk = 35
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
+        val chirpApiBaseUrl = providers.gradleProperty("CHIRP_API_BASE_URL").orElse("").get()
+        val googleServerClientId = providers.gradleProperty("CHIRP_GOOGLE_SERVER_CLIENT_ID").orElse("").get()
+        val facebookAppId = providers.gradleProperty("CHIRP_FACEBOOK_APP_ID").orElse("").get()
+        val telegramClientId = providers.gradleProperty("CHIRP_TELEGRAM_CLIENT_ID").orElse("").get()
+        buildConfigField("String", "CHIRP_API_BASE_URL", "\"$chirpApiBaseUrl\"")
+        buildConfigField("String", "CHIRP_GOOGLE_SERVER_CLIENT_ID", "\"$googleServerClientId\"")
+        buildConfigField("String", "CHIRP_FACEBOOK_APP_ID", "\"$facebookAppId\"")
+        buildConfigField("String", "CHIRP_TELEGRAM_CLIENT_ID", "\"$telegramClientId\"")
         applicationId = "com.codephrex.chirp"
         minSdk = 26
         targetSdk = 35
