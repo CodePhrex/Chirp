@@ -82,7 +82,7 @@ fun ChirpContactsScreen(
             }
             Column {
                 Text("Your Contacts", color = Color(0xFFF5F7FA), fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                Text("\${contacts.size} saved \${if (contacts.size == 1) "contact" else "contacts"}", color = Color(0xFF8294AD), fontSize = 12.sp)
+                Text("${contacts.size} saved ${if (contacts.size == 1) "contact" else "contacts"}", color = Color(0xFF8294AD), fontSize = 12.sp)
             }
         }
 
@@ -175,7 +175,7 @@ fun ChirpContactsScreen(
                             if (portrait != null) {
                                 Image(
                                     bitmap = portrait,
-                                    contentDescription = "\${contact.name} profile photo",
+                                    contentDescription = "${contact.name} profile photo",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.size(54.dp).clip(CircleShape).border(1.5.dp, Color(0xFF45D8F2), CircleShape)
                                 )
