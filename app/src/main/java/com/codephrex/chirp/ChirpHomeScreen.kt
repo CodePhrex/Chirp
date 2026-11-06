@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Podcasts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -60,6 +61,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.asImageBitmap
@@ -193,25 +197,25 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                 NavigationBarItem(
                     selected = selectedTab == "Home",
                     onClick = { selectedTab = "Home" },
-                    icon = { Icon(Icons.Outlined.Home, contentDescription = "Home") },
+                    icon = { ChirpNavGlyph("home", selectedTab == "Home") },
                     label = { Text("Home") }
                 )
                 NavigationBarItem(
                     selected = selectedTab == "Chirp",
                     onClick = { selectedTab = "Chirp" },
-                    icon = { Icon(Icons.Outlined.Mic, contentDescription = "Chirp") },
+                    icon = { ChirpNavGlyph("chirp", selectedTab == "Chirp") },
                     label = { Text("Chirp") }
                 )
                 NavigationBarItem(
                     selected = selectedTab == "Recent",
                     onClick = { selectedTab = "Recent" },
-                    icon = { Icon(Icons.Outlined.History, contentDescription = "Recent") },
+                    icon = { ChirpNavGlyph("recent", selectedTab == "Recent") },
                     label = { Text("Recent") }
                 )
                 NavigationBarItem(
                     selected = selectedTab == "Channels",
                     onClick = { selectedTab = "Channels" },
-                    icon = { Icon(Icons.Outlined.Podcasts, contentDescription = "Channels") },
+                    icon = { ChirpNavGlyph("channels", selectedTab == "Channels") },
                     label = { Text("Channels") }
                 )
             }
@@ -615,4 +619,53 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
         }
     }
 }
+}
+
+
+@Composable
+private fun ChirpNavGlyph(kind: String, selected: Boolean) {
+    val ink = if (selected) Color(0xFF62E7FF) else Color(0xFF8DA7BC)
+    val glow = Color(0xFF167DAA)
+    Canvas(Modifier.size(27.dp)) {
+        val s = size.minDimension
+        val stroke = Stroke(width = s * 0.075f, cap = StrokeCap.Round)
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        if (selected) drawCircle(glow.copy(alpha = 0.16f), radius = s * 0.48f, center = androidx.compose.ui.geometry.Offset(cx, cy))
+        when (kind) {
+            "home" -> {
+                val p = Path().apply {
+                    moveTo(s*.12f,s*.47f); lineTo(s*.5f,s*.14f); lineTo(s*.88f,s*.47f)
+                    moveTo(s*.22f,s*.43f); lineTo(s*.22f,s*.86f); lineTo(s*.78f,s*.86f); lineTo(s*.78f,s*.43f)
+                }
+                drawPath(p, ink, style=stroke)
+                drawCircle(ink, radius=s*.075f, center=androidx.compose.ui.geometry.Offset(cx, s*.57f))
+                drawCircle(glow, radius=s*.13f, center=androidx.compose.ui.geometry.Offset(cx, s*.57f), style=Stroke(s*.035f))
+            }
+            "chirp" -> {
+                drawCircle(ink, radius=s*.36f, center=androidx.compose.ui.geometry.Offset(cx,cy), style=stroke)
+                val wave=Path().apply {
+                    moveTo(s*.22f,cy); lineTo(s*.36f,cy); lineTo(s*.43f,s*.32f)
+                    lineTo(s*.55f,s*.68f); lineTo(s*.63f,cy); lineTo(s*.78f,cy)
+                }
+                drawPath(wave, ink, style=Stroke(width=s*.085f, cap=StrokeCap.Round, join=androidx.compose.ui.graphics.StrokeJoin.Round))
+            }
+            "recent" -> {
+                drawArc(ink, 38f, 300f, false, topLeft=androidx.compose.ui.geometry.Offset(s*.13f,s*.13f), size=androidx.compose.ui.geometry.Size(s*.74f,s*.74f), style=stroke)
+                drawLine(ink, androidx.compose.ui.geometry.Offset(cx, s*.27f), androidx.compose.ui.geometry.Offset(cx,s*.51f), strokeWidth=s*.075f, cap=StrokeCap.Round)
+                drawLine(ink, androidx.compose.ui.geometry.Offset(cx,s*.51f), androidx.compose.ui.geometry.Offset(s*.68f,s*.62f), strokeWidth=s*.075f, cap=StrokeCap.Round)
+                drawCircle(ink, radius=s*.055f, center=androidx.compose.ui.geometry.Offset(s*.15f,s*.22f))
+            }
+            "channels" -> {
+                val pts=listOf(androidx.compose.ui.geometry.Offset(s*.2f,s*.28f),androidx.compose.ui.geometry.Offset(s*.78f,s*.28f),androidx.compose.ui.geometry.Offset(s*.5f,s*.76f))
+                drawLine(ink,pts[0],pts[1],strokeWidth=s*.065f,cap=StrokeCap.Round)
+                drawLine(ink,pts[0],pts[2],strokeWidth=s*.065f,cap=StrokeCap.Round)
+                drawLine(ink,pts[1],pts[2],strokeWidth=s*.065f,cap=StrokeCap.Round)
+                pts.forEachIndexed { index, point ->
+                    drawCircle(if(index==2) Color(0xFF42D8F3) else ink, radius=s*.13f, center=point)
+                    drawCircle(Color(0xFF080E19), radius=s*.055f, center=point)
+                }
+            }
+        }
+    }
 }
