@@ -1,6 +1,6 @@
 # CHIRP Product Specification
 
-**Version:** 1.0 baseline  
+**Version:** 1.1 baseline  
 **Status:** Product direction established; implementation pending  
 **Platform:** Android first | **Business model:** Subscription | **Audience:** Public
 
@@ -12,6 +12,7 @@ CHIRP brings the immediacy of a walkie-talkie to connected devices. A user choos
 - Direct, group, public-channel and private-channel communication.
 - Easy invitation-only parties.
 - Clear presence, speaker and transmission states.
+- A signature animated communication orb that displays live status and prompts users about important activity.
 - Background receiving within Android lifecycle and foreground-service rules.
 - Bluetooth and wired audio support.
 - Subscription entitlements verified by the backend.
@@ -24,6 +25,7 @@ CHIRP brings the immediacy of a walkie-talkie to connected devices. A user choos
 - Automatic recording or transcription.
 - Full iOS, desktop and wearable clients.
 - Custom cryptographic algorithms.
+- A floating orb overlay above other apps in the first release.
 
 ## User roles
 **Member:** manages profile and contacts, joins channels, participates in parties and uses direct PTT.  
@@ -47,6 +49,21 @@ Search users by permitted identifiers; send/accept/decline contact requests; blo
 - Prevent duplicate or stale transmission ownership.
 - Recover safely after network interruption.
 
+### CHIRP Orb and notification prompter
+The CHIRP Orb is a signature, animated in-app visual display and notification prompter. It appears on Home and active communication screens, presenting a concise view of CHIRP's current communication state and relevant prompts.
+
+Visual direction: premium, dimensional glass-like orb with a luminous blue/cyan core, restrained energy rings and fluid motion. The orb uses the CHIRP dark-first design system and remains visually recognizable throughout the app.
+
+Required states: idle, connecting, listening, receiving, requesting floor, transmitting, busy, notification, error and private context. Each state has a distinct but restrained visual treatment and a readable text/icon equivalent. The UI must never rely on color or motion alone.
+
+The orb may display concise actionable prompts for incoming calls, invitations, channel activity, transmission status and reconnection. Tapping opens the relevant screen; a compact expanded panel may expose context-appropriate actions. Background notifications remain available through Android's notification system.
+
+Accessibility is mandatory: meaningful TalkBack label/state description, announcements for meaningful transitions only, reachable controls, large touch targets, reduced-motion support and non-visual equivalents. Animation frames must never be announced.
+
+The orb is initially an in-app Compose component. A floating overlay above other apps is not part of the first release and requires a separate product/platform review.
+
+See [ORB_EXPERIENCE.md](ORB_EXPERIENCE.md) for detailed state, motion, accessibility, integration and acceptance requirements.
+
 ### Channels
 Public channels are discoverable and joinable under published policies. Private channels are hidden from public discovery and require invitation or authorization. Channel configuration includes name, description, category, owner, moderators, membership policy, participant limit, transmission policy, notification preferences and security mode.
 
@@ -66,7 +83,7 @@ Microphone permission, audio focus, speaker/earpiece/wired/Bluetooth routing, ec
 Block/report flows; member removal and access restriction; rate limits; published channel rules; abuse response process. No automatic recording by default. Recording requires explicit consent, visible indicators, retention controls and legal review.
 
 ## Information architecture
-Five primary destinations: Home, Contacts, Channels, Parties and Profile. Home provides active communication, prominent PTT, recent activity and connection status. Communication screens prioritize the talk control, speaker identity, connection quality and a clear leave action.
+Five primary destinations: Home, Contacts, Channels, Parties and Profile. Home provides active communication, the CHIRP Orb, prominent PTT, recent activity and connection status. Communication screens prioritize the talk control, speaker identity, connection quality and a clear leave action.
 
 ## Design system
 Premium dark-first visual system with restrained electric-blue/cyan accents, readable typography, consistent spacing, rounded surfaces and high-contrast states.
@@ -101,4 +118,5 @@ Initial targets to validate: PTT grant acknowledgment under 300 ms p95 on health
 6. Private media encryption and key lifecycle are implemented and reviewed before any E2EE claim.
 7. Background behavior complies with Android permissions and service requirements.
 8. Purchases are verified by the backend.
-9. Automated tests, release builds and deployment documentation pass.
+9. The CHIRP Orb renders all defined states, supports TalkBack and reduced motion, and does not interfere with immediate PTT stop/release.
+10. Automated tests, release builds and deployment documentation pass.
