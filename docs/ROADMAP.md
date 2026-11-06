@@ -84,3 +84,10 @@ Acceptance: permission and consent flows are tested; recipients can opt out and 
 Define the versioned Virtual Frequency Band namespace, canonical human-readable Chirp Code format, normalization/checksum/error detection, reserved ranges, uniqueness/lifecycle rules and server-side registry. Build authenticated code lookup and destination descriptor APIs with privacy/anti-enumeration protections. Add a dedicated Tune In screen with manual entry, validation, destination preview and explicit next actions. Add a compact Tune In entry point on Home beside the Orb; display selected destination context without redesigning the approved Orb. Add private recent/favorite code history with deletion controls.
 
 Acceptance: manual code entry resolves user/channel/party destinations supported by the API; invalid/private/restricted states are handled safely; code possession never grants access; join/connect and PTT require separate explicit authorized actions; microphone capture never begins from lookup; UI tests cover keyboard, paste, validation, offline, accessibility and Orb navigation.
+
+
+### G1 profile identity extension — nationality and home-country flags
+
+Add optional, self-declared nationality and home-country fields to the profile model and profile editor. Use a searchable country selector backed by a maintained country/flag dataset. Render the selected flags in the profile and compact user bar only when independently enabled by the member. Include accessible country-name labels, independent visibility settings, and set/change/clear flows. Do not infer values from location or identity-provider metadata, and do not treat flags as verification or eligibility signals.
+
+Acceptance: both fields can be edited independently or left unset; privacy preferences are enforced by APIs and every profile/user-bar surface; hidden values do not leak; TalkBack exposes country names; no access, ranking or moderation decision depends on these fields.
