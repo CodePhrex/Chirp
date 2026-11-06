@@ -316,3 +316,20 @@ These are self-declared profile attributes. Do not infer them from GPS, IP addre
 4. Hidden values are omitted from all relevant API responses and secondary UI surfaces.
 5. Country names and ISO codes remain consistent across the selector, profile and user bar.
 6. The feature does not infer or verify citizenship/residence and does not use flags for access or ranking decisions.
+
+
+### CHIRP user bar and account hub
+
+The persistent Home user bar is the entry point to account identity, preferences, membership and optional extensions. It must remain visually subordinate to the approved CHIRP Orb and preserve the existing premium dark-first design language.
+
+The user bar opens these destinations:
+- **Profile:** avatar, display name, username, bio, Chirp Number, nationality and home-country flags, profile visibility.
+- **Sign in / Sign out:** supported identity-provider sign-in, linked accounts, active sessions, secure sign-out and session revocation.
+- **User preferences:** presence, notifications, privacy/discoverability, audio routing, region and Chirp Blast preferences.
+- **Settings:** appearance, accessibility/reduced motion, permissions, security, support and app information.
+- **Subscriptions:** Free/Plus/Pro comparison, current entitlement, purchase, restore, renewal and cancellation guidance.
+- **Add-on library:** browsable catalog of optional themes, profile layouts, animated emoji/reaction packs, audio packs and creator/broadcast enhancements.
+
+Add-ons must declare compatibility, entitlement tier, price or free status, permissions, data use, version and publisher. Install/enable/disable/update/remove lifecycle must be explicit. No add-on may inject executable code, bypass permissions, access private data outside its declared scope, alter PTT authorization or replace/redesign the trademarked Orb. Paid add-ons require transparent pricing and server-side entitlement validation. Users retain control over notifications, data and purchased entitlements subject to store rules.
+
+Prototype screens may preview these destinations, but must label unavailable account, billing, server and add-on lifecycle actions as not yet connected. Never simulate successful authentication or purchases.
