@@ -90,7 +90,6 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
     var connectionPreviewRunning by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val profilePrefs = remember { context.getSharedPreferences("chirp_profile", android.content.Context.MODE_PRIVATE) }
-    var showProfile by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableStateOf("Home") }
     var activeUserBarDestination by remember { mutableStateOf(if (openAccountOnStart) "Sign in / Sign out" else null) }
     var nationality by remember {
@@ -163,7 +162,73 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
         return
     }
 
-    if (showProfile) {
+    Scaffold(
+        bottomBar = {
+            NavigationBar(containerColor = Color(0xFF0C1522)) {
+                NavigationBarItem(
+                    selected = selectedTab == "Home",
+                    onClick = { selectedTab = "Home" },
+                    icon = { Icon(Icons.Outlined.Home, contentDescription = "Home") },
+                    label = { Text("Home") }
+                )
+                NavigationBarItem(
+                    selected = selectedTab == "Contacts",
+                    onClick = { selectedTab = "Contacts" },
+                    icon = { Icon(Icons.Outlined.People, contentDescription = "Contacts") },
+                    label = { Text("Contacts") }
+                )
+                NavigationBarItem(
+                    selected = selectedTab == "Profile",
+                    onClick = { selectedTab = "Profile" },
+                    icon = { Icon(Icons.Outlined.AccountCircle, contentDescription = "Profile") },
+                    label = { Text("Profile") }
+                )
+            }
+        }
+    ) { innerPadding ->
+        Box(Modifier.fillMaxSize().padding(innerPadding)) {
+            if (selectedTab == "Contacts") {
+                ChirpContactsScreen(
+                    contacts = contacts,
+                    selectedContactId = selectedContactId,
+                    draftPhotoSelected = draftPhotoUri != null,
+                    onAddContact = { name ->
+                        val newContact = ChirpContact(
+                            id = java.util.UUID.randomUUID().toString(),
+                            name = name,
+                            photoUri = draftPhotoUri
+                        )
+                        persistContacts(contacts + newContact)
+                        selectedContactId = newContact.id
+                        profilePrefs.edit().putString("selected_contact_id", newContact.id).apply()
+                        draftPhotoUri = null
+                    },
+                    onChooseNewPhoto = {
+                        editingPhotoContactId = null
+                        contactPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    },
+                    onChangePhoto = { id ->
+                        editingPhotoContactId = id
+                        contactPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    },
+                    onClearPhoto = { id ->
+                        persistContacts(contacts.map { contact -> if (contact.id == id) contact.copy(photoUri = null) else contact })
+                    },
+                    onSelectForOrb = { id ->
+                        selectedContactId = id
+                        profilePrefs.edit().putString("selected_contact_id", id).apply()
+                        selectedTab = "Home"
+                    },
+                    onRemoveContact = { id ->
+                        val updated = contacts.filterNot { it.id == id }
+                        persistContacts(updated)
+                        if (selectedContactId == id) {
+                            selectedContactId = updated.firstOrNull()?.id
+                            profilePrefs.edit().putString("selected_contact_id", selectedContactId).apply()
+                        }
+                    }
+                )
+            } else if (selectedTab == "Profile") {
         Column(
             modifier = Modifier.fillMaxSize()
                 .background(Color(0xFF080E19))
@@ -213,78 +278,9 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                     profilePrefs.edit().putString("mind_update", mindUpdate).apply()
                     mindDraft = ""
                 },
-                onBack = { showProfile = false }
+                onBack = { selectedTab = "Home" }
             )
         }
-        return
-    }
-
-    Scaffold(
-        bottomBar = {
-            NavigationBar(containerColor = Color(0xFF0C1522)) {
-                NavigationBarItem(
-                    selected = selectedTab == "Home",
-                    onClick = { selectedTab = "Home" },
-                    icon = { Icon(Icons.Outlined.Home, contentDescription = "Home") },
-                    label = { Text("Home") }
-                )
-                NavigationBarItem(
-                    selected = selectedTab == "Contacts",
-                    onClick = { selectedTab = "Contacts" },
-                    icon = { Icon(Icons.Outlined.People, contentDescription = "Contacts") },
-                    label = { Text("Contacts") }
-                )
-                NavigationBarItem(
-                    selected = selectedTab == "Profile",
-                    onClick = { selectedTab = "Profile"; showProfile = true },
-                    icon = { Icon(Icons.Outlined.AccountCircle, contentDescription = "Profile") },
-                    label = { Text("Profile") }
-                )
-            }
-        }
-    ) { innerPadding ->
-        Box(Modifier.fillMaxSize().padding(innerPadding)) {
-            if (selectedTab == "Contacts") {
-                ChirpContactsScreen(
-                    contacts = contacts,
-                    selectedContactId = selectedContactId,
-                    draftPhotoSelected = draftPhotoUri != null,
-                    onAddContact = { name ->
-                        val newContact = ChirpContact(
-                            id = java.util.UUID.randomUUID().toString(),
-                            name = name,
-                            photoUri = draftPhotoUri
-                        )
-                        persistContacts(contacts + newContact)
-                        selectedContactId = newContact.id
-                        profilePrefs.edit().putString("selected_contact_id", newContact.id).apply()
-                        draftPhotoUri = null
-                    },
-                    onChooseNewPhoto = {
-                        editingPhotoContactId = null
-                        contactPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    },
-                    onChangePhoto = { id ->
-                        editingPhotoContactId = id
-                        contactPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    },
-                    onClearPhoto = { id ->
-                        persistContacts(contacts.map { contact -> if (contact.id == id) contact.copy(photoUri = null) else contact })
-                    },
-                    onSelectForOrb = { id ->
-                        selectedContactId = id
-                        profilePrefs.edit().putString("selected_contact_id", id).apply()
-                        selectedTab = "Home"
-                    },
-                    onRemoveContact = { id ->
-                        val updated = contacts.filterNot { it.id == id }
-                        persistContacts(updated)
-                        if (selectedContactId == id) {
-                            selectedContactId = updated.firstOrNull()?.id
-                            profilePrefs.edit().putString("selected_contact_id", selectedContactId).apply()
-                        }
-                    }
-                )
             } else {
     Column(
         modifier = Modifier
@@ -322,7 +318,7 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                 nationalityFlag = nationality?.takeIf { showNationality }?.flag,
                 homeCountryFlag = homeCountry?.takeIf { showHomeCountry }?.flag,
                 onDestination = { destination ->
-                    if (destination == "Profile") showProfile = true
+                    if (destination == "Profile") selectedTab = "Profile"
                     else activeUserBarDestination = destination
                 }
             )
