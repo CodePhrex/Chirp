@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -47,6 +48,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.codephrex.chirp.orb.OrbCategory
+import com.codephrex.chirp.orb.OrbStyle
 
 data class ChirpContact(
     val id: String,
@@ -54,7 +57,8 @@ data class ChirpContact(
     val photoUri: String?,
     val orbColor: Long = 0xFF45D8F2L,
     val orbSizeDp: Float = 236f,
-    val wallpaperUri: String? = null
+    val wallpaperUri: String? = null,
+    val orbStyleId: String = OrbStyle.LIQUID_DROP.id
 )
 
 @Composable
@@ -71,6 +75,7 @@ fun ChirpContactsScreen(
     onRemoveContact: (String) -> Unit,
     onOrbColorChange: (String, Long) -> Unit,
     onOrbSizeChange: (String, Float) -> Unit,
+    onOrbStyleChange: (String, String) -> Unit,
     onChangeWallpaper: (String) -> Unit,
     onClearWallpaper: (String) -> Unit
 ) {
@@ -215,6 +220,25 @@ fun ChirpContactsScreen(
                             }
                         }
                         Text("ORB PERSONALIZATION", color = Color(0xFF62DFFF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                        Text("Orb category & design", color = Color(0xFFB9C9DA), fontSize = 12.sp)
+                        OrbCategory.entries.forEach { category ->
+                            Text(category.title.uppercase(), color = Color(0xFF65DDF2), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                            Text(category.description, color = Color(0xFF8294AD), fontSize = 10.sp)
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OrbStyle.inCategory(category).forEach { style ->
+                                    Surface(
+                                        color = if (contact.orbStyleId == style.id) Color(0xFF17415B) else Color(0xFF172334),
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier.clickable { onOrbStyleChange(contact.id, style.id) }
+                                    ) {
+                                        Text(style.title, Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
+                                            color = if (contact.orbStyleId == style.id) Color(0xFF8BEAFF) else Color(0xFFD4DCE7),
+                                            fontSize = 11.sp,
+                                            fontWeight = if (contact.orbStyleId == style.id) FontWeight.Bold else FontWeight.Normal)
+                                    }
+                                }
+                            }
+                        }
                         Text("Orb color", color = Color(0xFFB9C9DA), fontSize = 12.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             listOf(
@@ -245,7 +269,7 @@ fun ChirpContactsScreen(
                             TextButton(onClick = { onChangeWallpaper(contact.id) }) { Text(if (contact.wallpaperUri == null) "Choose image" else "Change") }
                             if (contact.wallpaperUri != null) TextButton(onClick = { onClearWallpaper(contact.id) }) { Text("Clear") }
                         }
-                        Text("The selected image appears behind the Orb. The Orb's official shape and liquid animation remain unchanged.", color = Color(0xFF71839C), fontSize = 10.sp)
+                        Text("The selected image appears behind the Orb. Every design keeps CHIRP's shared cobalt/cyan material and communication-state behavior.", color = Color(0xFF71839C), fontSize = 10.sp)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = { onRemoveContact(contact.id) }) { Text("Remove contact") }
                         }
