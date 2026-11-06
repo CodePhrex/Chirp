@@ -1,6 +1,8 @@
 package com.codephrex.chirp.auth
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.util.Base64
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -138,9 +140,37 @@ fun ChirpAuthScreen(onBack: () -> Unit) {
                 enabled = !busy && BuildConfig.CHIRP_GOOGLE_SERVER_CLIENT_ID.isNotBlank(),
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Continue with Google") }
-            OutlinedButton(onClick = { message = "Facebook sign-in needs the Meta App ID, Android key hashes and app registration." }, modifier = Modifier.fillMaxWidth()) { Text("Continue with Facebook") }
+            OutlinedButton(
+                onClick = {
+                    val activity = context.findActivity()
+                    if (activity == null) {
+                        message = "Unable to start Facebook sign-in from this screen."
+                    } else {
+                        ChirpFacebookLoginBridge.start(
+                            activity = activity,
+                            onToken = { token ->
+                                scope.launch {
+                                    busy = true
+                                    runCatching { ChirpAuthApi.facebookLogin(token) }
+                                        .onSuccess { session ->
+                                            ChirpSessionStore.save(context, session)
+                                            signedInName = session.displayName
+                                            signedInNumber = session.chirpNumber
+                                            message = "Facebook sign-in successful. CHIRP Number: ${session.chirpNumber}"
+                                        }
+                                        .onFailure { error -> message = error.message ?: "Facebook sign-in failed." }
+                                    busy = false
+                                }
+                            },
+                            onError = { message = it }
+                        )
+                    }
+                },
+                enabled = !busy && BuildConfig.CHIRP_FACEBOOK_APP_ID.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Continue with Facebook") }
             OutlinedButton(onClick = { message = "Telegram sign-in needs the Telegram Login OIDC client ID, bot secret and registered redirect URI." }, modifier = Modifier.fillMaxWidth()) { Text("Continue with Telegram") }
-            AuthCard("Provider setup", "Email/password connects to the CHIRP API when CHIRP_API_BASE_URL is configured. Google uses Android Credential Manager when its server client ID is configured. Facebook and Telegram still require their native/browser token-acquisition flows and provider registration.")
+            AuthCard("Provider setup", "Email/password connects to the CHIRP API when CHIRP_API_BASE_URL is configured. Google uses Android Credential Manager when its server client ID is configured. Facebook uses the Login SDK when its App ID and Client Token are configured. Telegram still requires its OIDC authorization-code/PKCE handoff.")
         }
         message?.let { Text(it, color = if (it.contains("signed in", true)) Color(0xFF71F0BE) else Color(0xFFFFC76A), fontSize = 12.sp) }
         Spacer(Modifier.height(16.dp))
@@ -178,4 +208,13 @@ private suspend fun googleSignIn(context: Context): ChirpSession {
     }
     val googleCredential = GoogleIdTokenCredential.createFrom(credential.data)
     return ChirpAuthApi.googleLogin(googleCredential.idToken, nonce)
+}
+
+private fun Context.findActivity(): Activity? {
+    var current: android.content.Context = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return current as? Activity
 }
