@@ -61,12 +61,14 @@ For local Gradle builds, add these non-secret properties to `~/.gradle/gradle.pr
 CHIRP_API_BASE_URL=https://api.your-chirp-domain.example
 CHIRP_GOOGLE_SERVER_CLIENT_ID=your-google-web-client-id
 CHIRP_FACEBOOK_APP_ID=your-meta-app-id
+CHIRP_FACEBOOK_CLIENT_TOKEN=your-meta-client-token
 CHIRP_TELEGRAM_CLIENT_ID=your-telegram-login-client-id
+CHIRP_TELEGRAM_REDIRECT_URI=chirp://auth/telegram/callback
 ```
 
 Deploy the API and PostgreSQL using `server/README.md`, apply `server/migrations/001_auth.sql`, and configure the server-side secrets from `server/.env.example`. Never place provider client secrets or JWT signing secrets in the Android app or repository.
 
-The Android provider-token acquisition flows for Google Credential Manager, Facebook Login SDK and Telegram OIDC are not yet complete. Provider buttons intentionally disclose that setup is still required; they do not simulate authentication. Email verification, password reset and explicit provider linking/unlinking are also outstanding.
+Google Credential Manager, Facebook Login SDK and Telegram OIDC Authorization Code + PKCE are now wired to the API client. They remain inactive until provider IDs/secrets and redirect configuration are registered and supplied through local Gradle properties/server environment. Provider secrets belong only on the server. Email verification, password reset and explicit provider linking/unlinking are still outstanding.
 
 ## Next implementation work
 
