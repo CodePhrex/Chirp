@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 data class UserBarDestination(val title: String, val subtitle: String, val icon: String)
 
 val userBarDestinations = listOf(
+    UserBarDestination("Contacts", "People, profile photos and Orb contact focus", "◎"),
     UserBarDestination("Profile", "Identity, avatar and country flags", "◉"),
     UserBarDestination("Sign in / Sign out", "Account access and active sessions", "⇥"),
     UserBarDestination("User preferences", "Presence, notifications, privacy and audio", "☷"),
@@ -94,6 +95,11 @@ fun ChirpUserBarDestinationScreen(destination: String, onBack: () -> Unit) {
         TextButton(onClick = onBack) { Text("‹  Back to CHIRP") }
         Text(destination, color = Color(0xFFF5F7FA), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         when (destination) {
+            "Contacts" -> {
+                HubCard("Your contacts", "Manage people you connect with, view their profile photos and select a contact to become the Orb's visual focus.")
+                HubCard("Orb contact portrait", "Choose a contact photo on the Home screen. The portrait is clipped into the Orb's inner energy chamber and moves with its breathing animation.")
+                HubNote("Contact discovery, invitations, synced contact lists and live contact presence will be connected to the account backend in a later implementation phase.")
+            }
             "Sign in / Sign out" -> {
                 HubCard("Your CHIRP account", "Authentication and secure session management will appear here.")
                 HubCard("Sign in", "Connect with email, Google, Facebook or Telegram when the authentication service is integrated.")
