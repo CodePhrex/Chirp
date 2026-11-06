@@ -1,6 +1,7 @@
 package com.codephrex.chirp.orb
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -30,6 +31,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlin.math.cos
 import kotlin.math.min
@@ -48,6 +50,23 @@ fun ChirpOrb(
     val pulse: Float
     val rotation: Float
     val orbit: Float
+    val connectionProgress by animateFloatAsState(
+        targetValue = when (state) {
+            OrbState.CONNECTING -> 0.22f
+            OrbState.AUTHENTICATING -> 0.46f
+            OrbState.ESTABLISHING -> 0.76f
+            OrbState.CONNECTED, OrbState.COMPLETED, OrbState.LISTENING,
+            OrbState.RECEIVING, OrbState.REQUESTING_FLOOR, OrbState.TRANSMITTING -> 1f
+            else -> 0f
+        },
+        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 720, easing = FastOutSlowInEasing),
+        label = "connection-progress"
+    )
+    val completionProgress by animateFloatAsState(
+        targetValue = if (state == OrbState.COMPLETED && !reduceMotion) 1f else 0f,
+        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 1050, easing = FastOutSlowInEasing),
+        label = "connection-completion"
+    )
 
     if (reduceMotion) {
         pulse = 1f
@@ -118,6 +137,35 @@ fun ChirpOrb(
             drawCircle(color = Color.White.copy(alpha = 0.13f), radius = radius * 0.91f, center = center, style = Stroke(1.dp.toPx()))
             drawCircle(color = faint, radius = radius * 0.83f, center = center, style = Stroke(1.dp.toPx()))
             drawCircle(color = Color.White.copy(alpha = 0.07f), radius = radius * 0.72f, center = center, style = Stroke(0.7.dp.toPx()))
+
+            // State-driven connection progress: each handshake stage advances the luminous arc.
+            if (connectionProgress > 0f) {
+                drawArc(
+                    color = accent.copy(alpha = 0.95f),
+                    startAngle = -90f,
+                    sweepAngle = 360f * connectionProgress,
+                    useCenter = false,
+                    topLeft = Offset(center.x - radius * 0.94f, center.y - radius * 0.94f),
+                    size = androidx.compose.ui.geometry.Size(radius * 1.88f, radius * 1.88f),
+                    style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
+
+            // A one-shot expanding completion halo confirms a successful connection.
+            if (completionProgress > 0f) {
+                val haloRadius = radius * (0.43f + 0.53f * completionProgress)
+                drawCircle(
+                    color = Color(0xFF71F0BE).copy(alpha = 0.72f * (1f - completionProgress)),
+                    radius = haloRadius,
+                    center = center,
+                    style = Stroke(width = (2.5f * (1f - completionProgress) + 0.5f).dp.toPx())
+                )
+                drawCircle(
+                    color = Color(0xFF71F0BE).copy(alpha = 0.10f * (1f - completionProgress)),
+                    radius = haloRadius,
+                    center = center
+                )
+            }
 
             // Rotating segmented telemetry ring.
             rotate(rotation, pivot = center) {
