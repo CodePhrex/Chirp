@@ -27,6 +27,13 @@ object ChirpAuthApi {
     suspend fun facebookLogin(accessToken: String) =
         postSession("facebook", JSONObject().put("accessToken", accessToken))
 
+    suspend fun telegramExchange(code: String, codeVerifier: String, nonce: String, redirectUri: String) =
+        postSession("telegram/exchange", JSONObject()
+            .put("code", code)
+            .put("codeVerifier", codeVerifier)
+            .put("nonce", nonce)
+            .put("redirectUri", redirectUri))
+
     suspend fun refresh(refreshToken: String) =
         postSession("refresh", JSONObject().put("refreshToken", refreshToken))
 
