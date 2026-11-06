@@ -1,6 +1,15 @@
 package com.codephrex.chirp
 
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -149,4 +158,96 @@ private fun HubCard(title: String, description: String) {
 private fun HubNote(message: String) {
     Spacer(Modifier.height(2.dp))
     Text(message, color = Color(0xFF8294AD), style = MaterialTheme.typography.bodySmall)
+}
+
+
+@Composable
+fun ChirpTopNavigationBar(
+    profilePhotoUri: String?,
+    displayName: String,
+    onAvatarClick: () -> Unit,
+    onEditProfile: () -> Unit,
+    onDestination: (String) -> Unit,
+    onChangePhoto: () -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val avatar = remember(profilePhotoUri) {
+        profilePhotoUri?.let { value ->
+            runCatching {
+                context.contentResolver.openInputStream(Uri.parse(value))?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+            }.getOrNull()
+        }
+    }
+    Surface(
+        color = Color(0xFF070F1D),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            Surface(
+                onClick = onAvatarClick,
+                shape = CircleShape,
+                color = Color(0xFF15324A),
+                modifier = Modifier.size(46.dp)
+            ) {
+                if (avatar != null) {
+                    Image(bitmap = avatar, contentDescription = "Edit profile photo", modifier = Modifier.fillMaxWidth().clip(CircleShape), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(0.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = displayName.trim().firstOrNull()?.uppercase() ?: "＋",
+                            color = Color(0xFF62E7FF),
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    }
+                }
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text("CHIRP", color = Color(0xFFF5FBFF), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge, letterSpacing = 2.5.sp)
+                Text(if (displayName.isBlank()) "YOUR VOICE. YOUR CIRCLE." else displayName, color = Color(0xFF62DFFF), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+            }
+            Box {
+                TextButton(onClick = { expanded = true }) {
+                    Text("MENU  ⌄", color = Color(0xFF62E7FF), fontWeight = FontWeight.Bold)
+                }
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    val entries = listOf(
+                        Triple("Edit profile", "Avatar, name, bio and identity", "Profile"),
+                        Triple("Settings", "App, permissions and security", "Settings"),
+                        Triple("Preferences", "Privacy, presence, notifications and audio", "User preferences"),
+                        Triple("Subscription", "Membership and plan options", "Subscriptions"),
+                        Triple("Store", "Themes, add-ons and premium extras", "Add-on library")
+                    )
+                    entries.forEach { (title, subtitle, destination) ->
+                        DropdownMenuItem(
+                            text = {
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(title, fontWeight = FontWeight.SemiBold)
+                                    Text(subtitle, style = MaterialTheme.typography.labelSmall, color = Color(0xFF8294AD))
+                                }
+                            },
+                            onClick = {
+                                expanded = false
+                                if (destination == "Profile") onEditProfile() else onDestination(destination)
+                            }
+                        )
+                    }
+                    androidx.compose.material3.HorizontalDivider(color = Color(0xFF26384D))
+                    DropdownMenuItem(
+                        text = { Text("Change profile photo") },
+                        onClick = { expanded = false; onChangePhoto() }
+                    )
+                }
+            }
+        }
+    }
 }
