@@ -39,6 +39,7 @@ import com.codephrex.chirp.orb.ChirpOrb
 import com.codephrex.chirp.orb.OrbState
 import com.codephrex.chirp.profile.ChirpCountry
 import com.codephrex.chirp.profile.ChirpProfileFlagsScreen
+import com.codephrex.chirp.profile.chirpCountries
 
 @Composable
 fun ChirpHomeScreen() {
@@ -55,11 +56,20 @@ fun ChirpHomeScreen() {
     var reduceMotion by remember { mutableStateOf(systemAnimationsOff) }
     var selectedState by remember { mutableStateOf(OrbState.IDLE) }
     var promptExpanded by remember { mutableStateOf(false) }
+    val profilePrefs = remember { context.getSharedPreferences("chirp_profile", android.content.Context.MODE_PRIVATE) }
     var showProfile by remember { mutableStateOf(false) }
-    var nationality by remember { mutableStateOf<ChirpCountry?>(null) }
-    var homeCountry by remember { mutableStateOf<ChirpCountry?>(null) }
-    var showNationality by remember { mutableStateOf(true) }
-    var showHomeCountry by remember { mutableStateOf(true) }
+    var nationality by remember {
+        mutableStateOf(profilePrefs.getString("nationality_code", null)?.let { code ->
+            chirpCountries.firstOrNull { it.code == code }
+        })
+    }
+    var homeCountry by remember {
+        mutableStateOf(profilePrefs.getString("home_country_code", null)?.let { code ->
+            chirpCountries.firstOrNull { it.code == code }
+        })
+    }
+    var showNationality by remember { mutableStateOf(profilePrefs.getBoolean("show_nationality", true)) }
+    var showHomeCountry by remember { mutableStateOf(profilePrefs.getBoolean("show_home_country", true)) }
 
     if (showProfile) {
         Column(
@@ -72,10 +82,22 @@ fun ChirpHomeScreen() {
                 homeCountry = homeCountry,
                 showNationality = showNationality,
                 showHomeCountry = showHomeCountry,
-                onNationalityChange = { nationality = it },
-                onHomeCountryChange = { homeCountry = it },
-                onShowNationalityChange = { showNationality = it },
-                onShowHomeCountryChange = { showHomeCountry = it },
+                onNationalityChange = {
+                    nationality = it
+                    profilePrefs.edit().putString("nationality_code", it?.code).apply()
+                },
+                onHomeCountryChange = {
+                    homeCountry = it
+                    profilePrefs.edit().putString("home_country_code", it?.code).apply()
+                },
+                onShowNationalityChange = {
+                    showNationality = it
+                    profilePrefs.edit().putBoolean("show_nationality", it).apply()
+                },
+                onShowHomeCountryChange = {
+                    showHomeCountry = it
+                    profilePrefs.edit().putBoolean("show_home_country", it).apply()
+                },
                 onBack = { showProfile = false }
             )
         }
