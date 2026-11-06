@@ -28,6 +28,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,7 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-data class ChirpContact(val id: String, val name: String, val photoUri: String?)
+data class ChirpContact(\n    val id: String,\n    val name: String,\n    val photoUri: String?,\n    val orbColor: Long = 0xFF45D8F2L,\n    val orbSizeDp: Float = 236f,\n    val wallpaperUri: String? = null\n)
 
 @Composable
 fun ChirpContactsScreen(
@@ -201,6 +202,38 @@ fun ChirpContactsScreen(
                                 TextButton(onClick = { onClearPhoto(contact.id) }) { Text("Clear") }
                             }
                         }
+                        Text("ORB PERSONALIZATION", color = Color(0xFF62DFFF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                        Text("Orb color", color = Color(0xFFB9C9DA), fontSize = 12.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            listOf(
+                                0xFF45D8F2L to "Cyan",
+                                0xFF438BFFL to "Blue",
+                                0xFF9B7BFFL to "Violet",
+                                0xFF62D6A7L to "Mint",
+                                0xFFFFB86BL to "Amber",
+                                0xFFFF7195L to "Rose"
+                            ).forEach { (value, label) ->
+                                Surface(
+                                    modifier = Modifier.size(30.dp).clip(CircleShape).clickable { onOrbColorChange(contact.id, value) },
+                                    color = Color(value),
+                                    shape = CircleShape,
+                                    border = if (contact.orbColor == value) androidx.compose.foundation.BorderStroke(2.dp, Color.White) else null
+                                ) {}
+                            }
+                        }
+                        Text("Orb size · ${contact.orbSizeDp.toInt()} dp", color = Color(0xFFB9C9DA), fontSize = 12.sp)
+                        Slider(
+                            value = contact.orbSizeDp.coerceIn(180f, 280f),
+                            onValueChange = { onOrbSizeChange(contact.id, it) },
+                            valueRange = 180f..280f,
+                            steps = 9
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Orb backdrop", color = Color(0xFFB9C9DA), fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            TextButton(onClick = { onChangeWallpaper(contact.id) }) { Text(if (contact.wallpaperUri == null) "Choose image" else "Change") }
+                            if (contact.wallpaperUri != null) TextButton(onClick = { onClearWallpaper(contact.id) }) { Text("Clear") }
+                        }
+                        Text("The selected image appears behind the Orb. The Orb's official shape and liquid animation remain unchanged.", color = Color(0xFF71839C), fontSize = 10.sp)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(onClick = { onRemoveContact(contact.id) }) { Text("Remove contact") }
                         }
