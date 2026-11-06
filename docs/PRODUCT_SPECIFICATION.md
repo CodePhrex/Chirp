@@ -349,3 +349,12 @@ The Orb may visually focus on a selected contact using that contact's approved p
 - Contact photo data and selection must eventually sync through the authenticated profile/contact service; local prototype persistence is not the production source of truth.
 
 **Acceptance criteria:** selecting a contact photo renders it inside the existing Orb chamber; the portrait follows the Orb's pulse/energy treatment; removing it restores the original Orb; the original Orb structure remains intact; large/invalid images fail safely; reduced-motion and TalkBack remain supported; access checks prevent unauthorized portrait display.
+
+
+### Contact carousel and animated Orb focus behavior
+
+The Home surface includes a horizontally browsable contact-photo strip. Each saved contact is represented by a circular profile-photo thumbnail (or an initial fallback), display name and clear selected state. Selecting a contact crossfades the existing Orb composition to that contact's portrait; the portrait is rendered inside the Orb's inner energy chamber and remains part of its pulse/energy treatment. The Orb's outer geometry and approved visual identity remain unchanged.
+
+The Android prototype supports locally saved contact entries, photo selection through the system Photo Picker, selecting an Orb focus, replacing/clearing a selected contact photo and removing a contact. Images are decoded with downsampling to reduce memory pressure. Contact metadata and photo URI references are stored locally for this prototype only.
+
+Production requirements remain: authenticated contact discovery and requests, stable server identities, server-authorized profile-photo access, profile visibility/block/deletion enforcement, account-bound photo storage and synchronization, offline/loading/error states, and a real-time caller/group participant focus source. A locally saved entry is not yet a verified CHIRP account contact.
