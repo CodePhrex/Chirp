@@ -34,8 +34,12 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * CHIRP's signature liquid-glass Orb. Rendering is presentation-only; session,
- * microphone and talk-floor authority remain outside this composable.
+ * CHIRP's signature liquid-glass communication Orb.
+ *
+ * This composable is presentation-only. It consumes explicit state and optional
+ * safe audio-envelope values; it never starts/stops a microphone or grants a
+ * talk floor. TRANSMITTING must only be supplied after the session layer confirms
+ * floor grant and active local media transmission.
  */
 @Composable
 fun ChirpOrb(
@@ -46,156 +50,286 @@ fun ChirpOrb(
     contactPortrait: ImageBitmap? = null,
     focusedContactName: String? = null,
     onClick: (() -> Unit)? = null,
-    orbColor: Color? = null
+    orbColor: Color? = null,
+    transmitLevel: Float = 0f,
+    receiveLevel: Float = 0f
 ) {
-    val transition = rememberInfiniteTransition(label = "chirp-liquid-rest")
-    val breathe by transition.animateFloat(
-        initialValue = 0.985f,
-        targetValue = 1.015f,
+    val transition = rememberInfiniteTransition(label = "chirp-liquid-motion")
+    val breath by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(2600, easing = FastOutSlowInEasing),
+            animation = tween(3200, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "liquid-breath"
+        label = "droplet-breath"
     )
     val flow by transition.animateFloat(
         initialValue = -1f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1800, easing = FastOutSlowInEasing),
+            animation = tween(2100, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "liquid-flow"
+        label = "surface-flow"
     )
-    val transmitTarget = if (state == OrbState.TRANSMITTING || state == OrbState.REQUESTING_FLOOR) 1f else 0f
-    val receiveTarget = if (state == OrbState.RECEIVING || state == OrbState.LISTENING || state == OrbState.BUSY) 1f else 0f
-    val connectTarget = if (state == OrbState.CONNECTING || state == OrbState.AUTHENTICATING || state == OrbState.ESTABLISHING) 0.42f else 0f
-    val transmit by animateFloatAsState(transmitTarget, spring(dampingRatio = 0.62f, stiffness = 260f), label = "orb-transmit")
-    val receive by animateFloatAsState(receiveTarget, spring(dampingRatio = 0.62f, stiffness = 260f), label = "orb-receive")
-    val connect by animateFloatAsState(connectTarget, spring(dampingRatio = 0.72f, stiffness = 220f), label = "orb-connect")
+
+    val isTransmit = state == OrbState.TRANSMITTING
+    val isReceive = state == OrbState.RECEIVING || state == OrbState.LISTENING
+    val isRequesting = state == OrbState.REQUESTING_FLOOR
+    val isConnecting = state == OrbState.CONNECTING ||
+        state == OrbState.AUTHENTICATING || state == OrbState.ESTABLISHING
+    val isBusy = state == OrbState.BUSY
+
+    // Audio envelope inputs are optional and bounded. With no metadata, motion
+    // remains restrained and state-driven rather than fabricating a waveform.
+    val tx = if (isTransmit) transmitLevel.coerceIn(0f, 1f) else 0f
+    val rx = if (isReceive) receiveLevel.coerceIn(0f, 1f) else 0f
+    val txTarget = if (isTransmit) 0.30f + tx * 0.70f else if (isRequesting) 0.20f else 0f
+    val rxTarget = if (isReceive) 0.22f + rx * 0.68f else if (isBusy) 0.12f else 0f
+    val connectTarget = if (isConnecting) 1f else 0f
+    val transmit by animateFloatAsState(
+        targetValue = txTarget,
+        animationSpec = spring(dampingRatio = 0.58f, stiffness = 185f),
+        label = "transmit-pressure"
+    )
+    val receive by animateFloatAsState(
+        targetValue = rxTarget,
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = 165f),
+        label = "receive-pressure"
+    )
+    val connect by animateFloatAsState(
+        targetValue = connectTarget,
+        animationSpec = spring(dampingRatio = 0.76f, stiffness = 190f),
+        label = "connection-draw"
+    )
+
     val accent = orbColor ?: state.color
     val motion = if (reduceMotion) 0f else 1f
-    val pulse = if (reduceMotion) 1f else breathe
+    val phase = if (reduceMotion) 0f else breath
+    val drift = if (reduceMotion) 0f else flow
+    val energy = (transmit + receive).coerceIn(0f, 1f)
 
     Box(
         modifier = modifier.size(diameter)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .semantics {
-                contentDescription = focusedContactName?.let { "CHIRP liquid communication Orb focused on $it" }
-                    ?: "CHIRP liquid communication Orb"
+                contentDescription = focusedContactName?.let {
+                    "CHIRP liquid communication Orb focused on $it"
+                } ?: "CHIRP liquid communication Orb"
                 stateDescription = state.description
                 liveRegion = LiveRegionMode.Polite
             }
     ) {
         Canvas(Modifier.size(diameter)) {
-            val w = size.width
-            val h = size.height
-            val cx = w * 0.5f
-            val cy = h * 0.5f
-            val radius = minOf(w, h) * 0.405f
-            val deformation = (transmit * 0.13f + receive * 0.105f + connect * 0.055f) * motion
-            val drift = if (reduceMotion) 0f else flow
-            val squeezeX = 1f - transmit * 0.045f + receive * 0.025f
-            val stretchY = 1f + transmit * 0.065f - receive * 0.035f
+            val cx = size.width * 0.5f
+            val cy = size.height * 0.5f
+            val r = minOf(size.width, size.height) * 0.365f
+            val exchange = (transmit - receive).coerceIn(-1f, 1f)
+            val pressure = (transmit + receive).coerceIn(0f, 1f)
+            val lean = (exchange * 0.105f + connect * 0.018f) * motion
+            val pulse = 1f + (phase - 0.5f) * 0.018f * motion
 
-            // Soft atmospheric glow.
+            // Deep atmospheric halo: luminous energy remains close to the body.
             drawCircle(
-                Brush.radialGradient(
-                    listOf(accent.copy(alpha = 0.30f), accent.copy(alpha = 0.09f), Color.Transparent),
-                    center = Offset(cx, cy), radius = radius * 1.55f
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        accent.copy(alpha = 0.34f + pressure * 0.13f),
+                        Color(0xFF087BCB).copy(alpha = 0.14f),
+                        Color(0xFF001326).copy(alpha = 0.02f),
+                        Color.Transparent
+                    ),
+                    center = Offset(cx, cy),
+                    radius = r * 1.72f
                 ),
-                radius = radius * 1.55f,
+                radius = r * 1.72f,
                 center = Offset(cx, cy)
             )
 
-            // One continuous organic droplet silhouette. The four bezier lobes
-            // flex with incoming/outgoing energy and settle to a smooth rest shape.
-            val top = Offset(cx + radius * deformation * drift * 0.45f, cy - radius * (1.10f + deformation * 0.22f) * pulse)
-            val right = Offset(cx + radius * squeezeX, cy + radius * deformation * drift)
-            val bottom = Offset(cx - radius * deformation * drift * 0.25f, cy + radius * stretchY)
-            val left = Offset(cx - radius * squeezeX, cy - radius * deformation * drift * 0.55f)
+            // A continuous asymmetric droplet path. The crown narrows into a
+            // liquid shoulder; lower volume stays full and gently weighted.
+            val tip = Offset(
+                cx + r * (lean * 0.72f + drift * pressure * 0.035f),
+                cy - r * (1.12f + connect * 0.035f) * pulse
+            )
+            val right = Offset(cx + r * (1.00f + transmit * 0.035f - receive * 0.025f), cy + r * lean * 0.48f)
+            val base = Offset(cx - r * lean * 0.16f, cy + r * (1.04f + transmit * 0.075f - receive * 0.035f))
+            val left = Offset(cx - r * (0.99f - transmit * 0.025f + receive * 0.035f), cy - r * lean * 0.38f)
             val body = Path().apply {
-                moveTo(top.x, top.y)
-                cubicTo(cx + radius * 0.74f, cy - radius * 0.93f, cx + radius * 1.10f, cy - radius * 0.35f, right.x, right.y)
-                cubicTo(cx + radius * 1.05f, cy + radius * 0.63f, cx + radius * 0.55f, cy + radius * (1.02f + deformation * 0.1f), bottom.x, bottom.y)
-                cubicTo(cx - radius * 0.62f, cy + radius * 1.02f, cx - radius * 1.08f, cy + radius * 0.52f, left.x, left.y)
-                cubicTo(cx - radius * 1.06f, cy - radius * 0.42f, cx - radius * 0.62f, cy - radius * 0.98f, top.x, top.y)
+                moveTo(tip.x, tip.y)
+                cubicTo(
+                    cx + r * (0.46f + lean), cy - r * 1.10f,
+                    cx + r * 1.02f, cy - r * 0.78f + r * lean,
+                    right.x, right.y
+                )
+                cubicTo(
+                    cx + r * (1.12f + transmit * 0.045f), cy + r * 0.43f,
+                    cx + r * (0.76f - receive * 0.035f), cy + r * 0.98f,
+                    base.x, base.y
+                )
+                cubicTo(
+                    cx - r * 0.72f, cy + r * 1.00f,
+                    cx - r * 1.10f, cy + r * 0.48f - r * lean,
+                    left.x, left.y
+                )
+                cubicTo(
+                    cx - r * 1.00f, cy - r * 0.68f - r * lean,
+                    cx - r * 0.46f, cy - r * 1.08f,
+                    tip.x, tip.y
+                )
                 close()
             }
+
+            // Translucent cobalt volume with a bright refractive shoulder.
             drawPath(
                 body,
                 Brush.linearGradient(
-                    listOf(Color(0xFF8DEEFF), Color(0xFF147AC2), Color(0xFF06234B), Color(0xFF0C5B9B)),
-                    start = Offset(cx - radius, cy - radius),
-                    end = Offset(cx + radius, cy + radius)
+                    colors = listOf(
+                        Color(0xFFB8F6FF).copy(alpha = 0.92f),
+                        Color(0xFF42C9F4).copy(alpha = 0.96f),
+                        Color(0xFF126DB5).copy(alpha = 0.98f),
+                        Color(0xFF06264F),
+                        Color(0xFF0A4D83)
+                    ),
+                    start = Offset(cx - r * 0.72f, cy - r * 1.10f),
+                    end = Offset(cx + r * 0.88f, cy + r * 1.05f)
                 )
             )
-            drawPath(body, Brush.radialGradient(
-                listOf(Color.White.copy(alpha = 0.34f), Color.Transparent, Color(0xFF00152F).copy(alpha = 0.72f)),
-                center = Offset(cx - radius * 0.28f, cy - radius * 0.35f), radius = radius * 1.3f
-            ))
-            drawPath(body, Brush.linearGradient(
-                listOf(Color.White.copy(alpha = 0.82f), accent.copy(alpha = 0.68f), Color.Transparent),
-                start = Offset(cx - radius, cy - radius), end = Offset(cx + radius, cy + radius)
-            ), style = Stroke(width = 2.2.dp.toPx()))
+            drawPath(
+                body,
+                Brush.radialGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.30f),
+                        Color(0xFF67DFFF).copy(alpha = 0.16f),
+                        Color(0xFF00152F).copy(alpha = 0.72f)
+                    ),
+                    center = Offset(cx - r * 0.28f, cy - r * 0.38f),
+                    radius = r * 1.55f
+                )
+            )
 
-            // Curved specular highlight makes the surface read as liquid glass.
+            // Internal refraction: a curved cyan current and a darker lens edge.
+            val current = Path().apply {
+                moveTo(cx - r * 0.72f + drift * r * 0.035f, cy - r * 0.08f)
+                cubicTo(
+                    cx - r * 0.24f, cy - r * (0.58f + pressure * 0.10f),
+                    cx + r * (0.36f + lean), cy - r * 0.34f,
+                    cx + r * 0.70f, cy + r * 0.02f
+                )
+            }
+            drawPath(
+                current,
+                Brush.linearGradient(
+                    listOf(Color.White.copy(alpha = 0.03f), accent.copy(alpha = 0.64f), Color.White.copy(alpha = 0.12f)),
+                    start = Offset(cx - r, cy - r * 0.3f),
+                    end = Offset(cx + r, cy + r * 0.2f)
+                ),
+                style = Stroke(width = (5.5f + pressure * 3f).dp.toPx())
+            )
+
+            // Long curved specular highlight and fine secondary reflection.
             val highlight = Path().apply {
-                moveTo(cx - radius * 0.63f, cy - radius * 0.16f)
-                cubicTo(cx - radius * 0.48f, cy - radius * 0.83f, cx + radius * 0.06f, cy - radius * 0.91f, cx + radius * 0.39f, cy - radius * 0.66f)
+                moveTo(cx - r * 0.64f, cy - r * 0.26f)
+                cubicTo(cx - r * 0.52f, cy - r * 0.88f, cx + r * 0.04f, cy - r * 0.98f, cx + r * 0.43f, cy - r * 0.73f)
             }
-            drawPath(highlight, Color.White.copy(alpha = 0.68f), style = Stroke(width = 3.2.dp.toPx()))
-            val innerGlow = Path().apply {
-                moveTo(cx - radius * 0.55f, cy + radius * 0.20f)
-                cubicTo(cx - radius * 0.16f, cy + radius * 0.67f, cx + radius * 0.34f, cy + radius * 0.61f, cx + radius * 0.62f, cy + radius * 0.13f)
+            drawPath(highlight, Color.White.copy(alpha = 0.82f), style = Stroke(width = 3.4.dp.toPx()))
+            val reflection = Path().apply {
+                moveTo(cx - r * 0.83f, cy + r * 0.10f)
+                cubicTo(cx - r * 0.88f, cy - r * 0.30f, cx - r * 0.72f, cy - r * 0.55f, cx - r * 0.48f, cy - r * 0.68f)
             }
-            drawPath(innerGlow, accent.copy(alpha = 0.52f + 0.18f * (transmit + receive)), style = Stroke(width = 4.dp.toPx()))
+            drawPath(reflection, Color(0xFFB9F7FF).copy(alpha = 0.42f), style = Stroke(width = 1.5.dp.toPx()))
 
-            // Optional portrait is clipped within the lower inner chamber.
+            // Thin rim catches the light; it follows the same liquid silhouette.
+            drawPath(
+                body,
+                Brush.linearGradient(
+                    listOf(Color.White.copy(alpha = 0.82f), accent.copy(alpha = 0.68f), Color(0xFF003B72).copy(alpha = 0.16f)),
+                    start = Offset(cx - r, cy - r),
+                    end = Offset(cx + r, cy + r)
+                ),
+                style = Stroke(width = 1.8.dp.toPx())
+            )
+
             contactPortrait?.let { portrait ->
-                val portraitRadius = radius * 0.36f
+                val portraitRadius = r * 0.30f
                 val clip = Path().apply {
-                    addOval(androidx.compose.ui.geometry.Rect(cx - portraitRadius, cy - portraitRadius, cx + portraitRadius, cy + portraitRadius))
+                    addOval(androidx.compose.ui.geometry.Rect(
+                        cx - portraitRadius, cy - portraitRadius,
+                        cx + portraitRadius, cy + portraitRadius
+                    ))
                 }
                 clipPath(clip) {
                     drawImage(
                         portrait,
-                        dstOffset = androidx.compose.ui.unit.IntOffset((cx - portraitRadius).toInt(), (cy - portraitRadius).toInt()),
-                        dstSize = androidx.compose.ui.unit.IntSize((portraitRadius * 2).toInt(), (portraitRadius * 2).toInt()),
-                        alpha = 0.78f
+                        dstOffset = androidx.compose.ui.unit.IntOffset(
+                            (cx - portraitRadius).toInt(), (cy - portraitRadius).toInt()
+                        ),
+                        dstSize = androidx.compose.ui.unit.IntSize(
+                            (portraitRadius * 2).toInt(), (portraitRadius * 2).toInt()
+                        ),
+                        alpha = 0.72f
                     )
                     drawCircle(
-                        Brush.radialGradient(listOf(Color.Transparent, Color(0x99001832)), center = Offset(cx, cy), radius = portraitRadius),
-                        radius = portraitRadius, center = Offset(cx, cy)
+                        Brush.radialGradient(
+                            listOf(Color.Transparent, Color(0x99001832)),
+                            center = Offset(cx, cy),
+                            radius = portraitRadius
+                        ),
+                        radius = portraitRadius,
+                        center = Offset(cx, cy)
                     )
                 }
-                drawCircle(accent.copy(alpha = 0.85f), portraitRadius, Offset(cx, cy), style = Stroke(2.dp.toPx()))
+                drawCircle(accent.copy(alpha = 0.88f), portraitRadius, Offset(cx, cy), style = Stroke(1.8.dp.toPx()))
             }
 
-            // Signal waves flow outward while transmitting and inward while receiving.
-            val energy = (transmit + receive).coerceIn(0f, 1f)
-            if (energy > 0.01f) {
-                repeat(3) { index ->
-                    val waveRadius = radius * (0.42f + index * 0.18f + ((drift + 1f) * 0.025f))
-                    drawCircle(
-                        accent.copy(alpha = (0.20f + energy * 0.20f) * (1f - index * 0.22f)),
-                        waveRadius,
-                        Offset(cx, cy),
-                        style = Stroke(width = (1.2f + energy * 1.2f).dp.toPx())
+            // Directional wave fronts: outward for transmit, inward for receive.
+            if (transmit > 0.01f) {
+                repeat(2) { index ->
+                    val wave = r * (1.08f + index * 0.17f + ((phase + drift + 1f) * 0.018f))
+                    drawArc(
+                        accent.copy(alpha = (0.32f + transmit * 0.38f) * (1f - index * 0.28f)),
+                        startAngle = -72f + index * 18f,
+                        sweepAngle = 235f,
+                        useCenter = false,
+                        topLeft = Offset(cx - wave, cy - wave),
+                        size = Size(wave * 2f, wave * 2f),
+                        style = Stroke(width = (1.8f + transmit * 1.5f).dp.toPx())
                     )
                 }
             }
-            if (connect > 0.01f) {
-                drawArc(accent.copy(alpha = 0.9f), -90f, 360f * connect, false,
-                    topLeft = Offset(cx - radius * 1.18f, cy - radius * 1.18f),
-                    size = Size(radius * 2.36f, radius * 2.36f),
-                    style = Stroke(width = 3.dp.toPx())
+            if (receive > 0.01f) {
+                repeat(2) { index ->
+                    val wave = r * (0.94f - index * 0.14f - ((phase + 1f) * 0.012f))
+                    drawArc(
+                        Color(0xFFB9F7FF).copy(alpha = (0.28f + receive * 0.42f) * (1f - index * 0.25f)),
+                        startAngle = 105f - index * 20f,
+                        sweepAngle = 250f,
+                        useCenter = false,
+                        topLeft = Offset(cx - wave, cy - wave),
+                        size = Size(wave * 2f, wave * 2f),
+                        style = Stroke(width = (1.6f + receive * 1.3f).dp.toPx())
+                    )
+                }
+            }
+
+            // Connection/request indicators stay subordinate to the liquid body.
+            if (connect > 0.01f || isRequesting) {
+                val progress = if (isRequesting) 0.28f else connect
+                drawArc(
+                    accent.copy(alpha = 0.92f),
+                    startAngle = -90f,
+                    sweepAngle = 300f * progress,
+                    useCenter = false,
+                    topLeft = Offset(cx - r * 1.20f, cy - r * 1.20f),
+                    size = Size(r * 2.40f, r * 2.40f),
+                    style = Stroke(width = 2.2.dp.toPx())
                 )
             }
-            // A compact moving glint reinforces the living surface without satellites.
-            val glintX = cx + cos((drift * 1.1f).toDouble()).toFloat() * radius * 0.58f
-            val glintY = cy - radius * (0.44f + 0.025f * motion)
-            drawCircle(Color.White.copy(alpha = 0.72f), radius * 0.035f, Offset(glintX, glintY))
+
+            // A restrained glint slides over the surface, not outside as a satellite.
+            val glintX = cx + cos((drift * 0.72f + 0.45f).toDouble()).toFloat() * r * 0.48f
+            val glintY = cy - r * (0.56f + phase * 0.025f)
+            drawCircle(Color.White.copy(alpha = 0.78f), r * 0.027f, Offset(glintX, glintY))
         }
     }
 }
