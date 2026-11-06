@@ -16,11 +16,15 @@ android {
         val chirpApiBaseUrl = providers.gradleProperty("CHIRP_API_BASE_URL").orElse("").get()
         val googleServerClientId = providers.gradleProperty("CHIRP_GOOGLE_SERVER_CLIENT_ID").orElse("").get()
         val facebookAppId = providers.gradleProperty("CHIRP_FACEBOOK_APP_ID").orElse("").get()
+        val facebookClientToken = providers.gradleProperty("CHIRP_FACEBOOK_CLIENT_TOKEN").orElse("").get()
         val telegramClientId = providers.gradleProperty("CHIRP_TELEGRAM_CLIENT_ID").orElse("").get()
         buildConfigField("String", "CHIRP_API_BASE_URL", "\"$chirpApiBaseUrl\"")
         buildConfigField("String", "CHIRP_GOOGLE_SERVER_CLIENT_ID", "\"$googleServerClientId\"")
         buildConfigField("String", "CHIRP_FACEBOOK_APP_ID", "\"$facebookAppId\"")
+        buildConfigField("String", "CHIRP_FACEBOOK_CLIENT_TOKEN", "\"$facebookClientToken\"")
         buildConfigField("String", "CHIRP_TELEGRAM_CLIENT_ID", "\"$telegramClientId\"")
+        manifestPlaceholders["facebookAppId"] = facebookAppId
+        manifestPlaceholders["facebookClientToken"] = facebookClientToken
         applicationId = "com.codephrex.chirp"
         minSdk = 26
         targetSdk = 35
@@ -65,6 +69,7 @@ dependencies {
     implementation("androidx.credentials:credentials:1.6.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    implementation("com.facebook.android:facebook-login:19.0.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 
