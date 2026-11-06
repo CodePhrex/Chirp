@@ -48,7 +48,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-data class ChirpContact(\n    val id: String,\n    val name: String,\n    val photoUri: String?,\n    val orbColor: Long = 0xFF45D8F2L,\n    val orbSizeDp: Float = 236f,\n    val wallpaperUri: String? = null\n)
+data class ChirpContact(
+    val id: String,
+    val name: String,
+    val photoUri: String?,
+    val orbColor: Long = 0xFF45D8F2L,
+    val orbSizeDp: Float = 236f,
+    val wallpaperUri: String? = null
+)
 
 @Composable
 fun ChirpContactsScreen(
