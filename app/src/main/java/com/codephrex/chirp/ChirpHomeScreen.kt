@@ -105,6 +105,11 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
     }
     var showNationality by remember { mutableStateOf(profilePrefs.getBoolean("show_nationality", true)) }
     var showHomeCountry by remember { mutableStateOf(profilePrefs.getBoolean("show_home_country", true)) }
+    var profileDisplayName by remember { mutableStateOf(profilePrefs.getString("profile_display_name", "") ?: "") }
+    var profileBio by remember { mutableStateOf(profilePrefs.getString("profile_bio", "") ?: "") }
+    var activityStatus by remember { mutableStateOf(profilePrefs.getString("activity_status", "Available") ?: "Available") }
+    var mindDraft by remember { mutableStateOf("") }
+    var mindUpdate by remember { mutableStateOf(profilePrefs.getString("mind_update", "") ?: "") }
     fun readContacts(): List<ChirpContact> = runCatching {
         val array = JSONArray(profilePrefs.getString("saved_contacts", "[]") ?: "[]")
         List(array.length()) { index ->
@@ -184,6 +189,29 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                 onShowHomeCountryChange = {
                     showHomeCountry = it
                     profilePrefs.edit().putBoolean("show_home_country", it).apply()
+                },
+                displayName = profileDisplayName,
+                onDisplayNameChange = {
+                    profileDisplayName = it
+                    profilePrefs.edit().putString("profile_display_name", it).apply()
+                },
+                bio = profileBio,
+                onBioChange = {
+                    profileBio = it
+                    profilePrefs.edit().putString("profile_bio", it).apply()
+                },
+                activityStatus = activityStatus,
+                onActivityStatusChange = {
+                    activityStatus = it
+                    profilePrefs.edit().putString("activity_status", it).apply()
+                },
+                mindDraft = mindDraft,
+                onMindDraftChange = { mindDraft = it },
+                mindUpdate = mindUpdate,
+                onPublishMind = {
+                    mindUpdate = mindDraft.trim()
+                    profilePrefs.edit().putString("mind_update", mindUpdate).apply()
+                    mindDraft = ""
                 },
                 onBack = { showProfile = false }
             )
