@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -29,7 +30,8 @@ fun ChirpOrb(
     state: OrbState,
     modifier: Modifier = Modifier,
     reduceMotion: Boolean = false,
-    diameter: Dp = 236.dp
+    diameter: Dp = 236.dp,
+    onClick: (() -> Unit)? = null
 ) {
     val pulse: Float
     val ring: Float
@@ -64,8 +66,9 @@ fun ChirpOrb(
     Box(
         modifier = modifier
             .size(diameter)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .semantics {
-                contentDescription = "CHIRP communication orb"
+                contentDescription = "CHIRP communication orb. Tap to expand the current status prompt."
                 stateDescription = state.description
                 liveRegion = LiveRegionMode.Polite
             }
