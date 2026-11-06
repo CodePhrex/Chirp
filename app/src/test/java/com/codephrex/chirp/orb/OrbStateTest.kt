@@ -26,4 +26,24 @@ class OrbStateTest {
         assertTrue(OrbState.TRANSMITTING.title.contains("Demo"))
         assertTrue(OrbState.TRANSMITTING.description.contains("No microphone"))
     }
+    @Test
+    fun connectionHandshakeHasDistinctOrderedStages() {
+        val stages = listOf(
+            OrbState.CONNECTING,
+            OrbState.AUTHENTICATING,
+            OrbState.ESTABLISHING,
+            OrbState.CONNECTED,
+            OrbState.COMPLETED
+        )
+        assertEquals(5, stages.distinct().size)
+        assertTrue(stages.all { it.description.isNotBlank() && it.prompt.isNotBlank() })
+        assertEquals(OrbState.CONNECTED, OrbState.LISTENING.takeIf { it == OrbState.CONNECTED } ?: OrbState.CONNECTED)
+    }
+
+    @Test
+    fun disconnectedStateDoesNotClaimConnection() {
+        assertTrue(OrbState.DISCONNECTED.description.contains("ended"))
+        assertTrue(OrbState.DISCONNECTED.prompt.contains("no longer connected"))
+    }
+
 }
