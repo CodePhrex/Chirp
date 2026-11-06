@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +58,28 @@ fun ChirpAuthScreen(onBack: () -> Unit) {
     var signedInName by remember { mutableStateOf(saved?.optString("displayName").orEmpty()) }
     var signedInNumber by remember { mutableStateOf(saved?.optString("chirpNumber").orEmpty()) }
     val signedIn = signedInNumber.isNotBlank()
+
+    LaunchedEffect(Unit) {
+        ChirpTelegramLoginBridge.results.collect { result ->
+            when (result) {
+                is TelegramOAuthResult.Failure -> message = result.message
+                is TelegramOAuthResult.Success -> {
+                    busy = true
+                    runCatching {
+                        ChirpAuthApi.telegramExchange(result.code, result.verifier, result.nonce, result.redirectUri)
+                    }.onSuccess { session ->
+                        ChirpSessionStore.save(context, session)
+                        signedInName = session.displayName
+                        signedInNumber = session.chirpNumber
+                        message = "Telegram sign-in successful. CHIRP Number: ${session.chirpNumber}"
+                    }.onFailure { error ->
+                        message = error.message ?: "Telegram sign-in failed."
+                    }
+                    busy = false
+                }
+            }
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().background(Color(0xFF080E19))
@@ -169,8 +192,16 @@ fun ChirpAuthScreen(onBack: () -> Unit) {
                 enabled = !busy && BuildConfig.CHIRP_FACEBOOK_APP_ID.isNotBlank(),
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Continue with Facebook") }
-            OutlinedButton(onClick = { message = "Telegram sign-in needs the Telegram Login OIDC client ID, bot secret and registered redirect URI." }, modifier = Modifier.fillMaxWidth()) { Text("Continue with Telegram") }
-            AuthCard("Provider setup", "Email/password connects to the CHIRP API when CHIRP_API_BASE_URL is configured. Google uses Android Credential Manager when its server client ID is configured. Facebook uses the Login SDK when its App ID and Client Token are configured. Telegram still requires its OIDC authorization-code/PKCE handoff.")
+            OutlinedButton(
+                onClick = {
+                    runCatching { ChirpTelegramLoginBridge.start(context) }
+                        .onSuccess { message = "Complete the secure Telegram sign-in in your browser, then return to CHIRP." }
+                        .onFailure { error -> message = error.message ?: "Unable to start Telegram sign-in." }
+                },
+                enabled = !busy && BuildConfig.CHIRP_TELEGRAM_CLIENT_ID.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Continue with Telegram") }
+            AuthCard("Provider setup", "Email/password connects to the CHIRP API when CHIRP_API_BASE_URL is configured. Google uses Android Credential Manager when its server client ID is configured. Facebook uses the Login SDK when its App ID and Client Token are configured. Telegram uses the browser-based OIDC Authorization Code + PKCE flow when the bot client ID and redirect URI are configured.")
         }
         message?.let { Text(it, color = if (it.contains("signed in", true)) Color(0xFF71F0BE) else Color(0xFFFFC76A), fontSize = 12.sp) }
         Spacer(Modifier.height(16.dp))
