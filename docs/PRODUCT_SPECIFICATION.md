@@ -241,3 +241,48 @@ All premium capabilities remain subject to server-authoritative entitlements, us
 6. Blast audience estimates, send limits, cooldowns, reporting and abuse controls are tested under simulated spam/flood conditions.
 7. No blast or broadcast starts a recipient microphone; no recording occurs by default.
 8. Location retention, deletion, permission-denied behavior and privacy disclosures are documented and tested before launch.
+
+
+## Virtual Frequency Band and manual Chirp Code tuning
+
+CHIRP provides a proprietary **Virtual Frequency Band**: a logical, internet-based addressing and discovery layer that gives users a familiar radio-style tuning experience. It is not a physical RF frequency, radio transmitter, licensed spectrum allocation or guarantee of interoperability with conventional walkie-talkies. All sessions remain authenticated CHIRP network sessions transported over internet connectivity.
+
+### Band and code model
+- Define a versioned CHIRP Band namespace and documented code format. The format must be human-readable, easy to speak/type, typo-resistant and extensible. Do not expose database IDs or sequential account IDs as codes.
+- Chirp Codes resolve server-side to a permitted destination type: personal user identity, public/private channel, party or regional/interest destination where supported.
+- Personal Chirp Number is permanent and unique. Additional codes may be aliases or separately owned codes subject to namespace, reservation, lifecycle and entitlement rules. A code is an address, not an authorization token.
+- A successful lookup returns only permitted public metadata. Joining or transmitting requires separate server-side authorization, membership, contact consent and moderation checks.
+- Reserve code ranges for system/service destinations and future compatibility. Define normalization, case rules, separators, checksum/error detection, collision handling, tombstones, reassignment policy, rate limiting and audit events.
+- A code may resolve to unavailable, private, blocked, invalid, expired, restricted or active destinations. Error responses must avoid leaking private account existence or location.
+
+### Manual code entry and Orb integration
+Provide manual Chirp Code entry as a first-class navigation action. Recommended UI: the Home/Orb screen includes a compact **Tune / Enter Code** control that opens a dedicated **Tune In** page or bottom sheet. The dedicated page is preferred for the full workflow and accessibility; the Orb remains the visual communication/status centerpiece rather than becoming a crowded keypad.
+
+Tune In screen requirements:
+- Large, clearly labeled code input with numeric/alphanumeric keyboard appropriate to the canonical code format.
+- Paste, clear, submit, input normalization and inline format validation.
+- Optional scan/QR entry and recent/favorite codes in a later iteration.
+- Display resolved destination name, type, avatar/icon and public description only after authorized lookup.
+- Explicit actions appropriate to destination: View Profile, Request/Join Channel, Join Party, Listen/Connect, or Send Contact Request. Do not automatically open microphone or begin transmitting on code entry.
+- Clear states: empty, invalid format, not found/indistinguishable private destination, access required, blocked/restricted, offline, resolving, available and connected.
+- Recent code history and favorites are private to the account, removable by the user and synced only under authenticated access.
+- TalkBack labels, large touch targets, system font scaling, reduced-motion support and clear focus/error behavior.
+
+Orb Home integration:
+- Add a visible Tune In / keypad affordance near the Orb and primary PTT action.
+- Tapping it opens the dedicated Tune In workflow; show the currently selected destination/code in the Orb context when applicable.
+- Preserve the Orb's approved visual design and existing communication-state hierarchy. Do not make the orb itself a tiny text field or require typing into an animated element.
+- Active transmission still requires explicit press-and-hold PTT after destination selection and authorization.
+
+### Network behavior and authorization
+The client submits a normalized code to an authenticated lookup API. The server resolves the code within the active CHIRP Band version, applies visibility and anti-enumeration policy, and returns a minimal destination descriptor plus permitted next actions. A separate join/connect request checks current authorization and obtains a session token/lease. Never treat possession or knowledge of a Chirp Code as permission to join, listen or transmit. Re-check access when membership, blocking, subscription or moderation state changes. Cache only safe public descriptors with bounded TTL; never cache authorization as durable truth.
+
+### Acceptance criteria
+1. A user can open Tune In from Home/Orb and enter a valid Chirp Code manually.
+2. Input validation and normalization match the documented versioned code specification.
+3. Lookup resolves supported destination types without exposing private identity/location data.
+4. Knowledge of a code alone never bypasses contact, channel, party, block, moderation or subscription permissions.
+5. User must explicitly select an action and explicitly press PTT; code entry never activates microphone capture.
+6. Invalid, unavailable, private and restricted outcomes are safe, understandable and do not enable account enumeration.
+7. Favorites/recent codes support user-controlled deletion and authenticated synchronization.
+8. Orb integration preserves accessibility and the approved visual hierarchy.
