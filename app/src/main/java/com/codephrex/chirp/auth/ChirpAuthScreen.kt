@@ -1,5 +1,13 @@
 package com.codephrex.chirp.auth
 
+import android.content.Context
+import android.util.Base64
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import com.codephrex.chirp.BuildConfig
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,6 +39,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import java.security.SecureRandom
 
 @Composable
 fun ChirpAuthScreen(onBack: () -> Unit) {
@@ -110,10 +119,28 @@ fun ChirpAuthScreen(onBack: () -> Unit) {
             }
             Divider(color = Color(0xFF27364B))
             Text("OR CONTINUE WITH", color = Color(0xFF8294AD), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-            OutlinedButton(onClick = { message = "Google sign-in needs the Google Credential Manager client ID and app registration." }, modifier = Modifier.fillMaxWidth()) { Text("Continue with Google") }
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        busy = true
+                        message = null
+                        runCatching { googleSignIn(context) }
+                            .onSuccess { session ->
+                                ChirpSessionStore.save(context, session)
+                                signedInName = session.displayName
+                                signedInNumber = session.chirpNumber
+                                message = "Google sign-in successful. CHIRP Number: ${session.chirpNumber}"
+                            }
+                            .onFailure { error -> message = error.message ?: "Google sign-in failed." }
+                        busy = false
+                    }
+                },
+                enabled = !busy && BuildConfig.CHIRP_GOOGLE_SERVER_CLIENT_ID.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Continue with Google") }
             OutlinedButton(onClick = { message = "Facebook sign-in needs the Meta App ID, Android key hashes and app registration." }, modifier = Modifier.fillMaxWidth()) { Text("Continue with Facebook") }
             OutlinedButton(onClick = { message = "Telegram sign-in needs the Telegram Login OIDC client ID, bot secret and registered redirect URI." }, modifier = Modifier.fillMaxWidth()) { Text("Continue with Telegram") }
-            AuthCard("Provider setup", "Email/password connects to the CHIRP API when CHIRP_API_BASE_URL is configured. Google, Facebook and Telegram still require provider registration and native/browser token acquisition.")
+            AuthCard("Provider setup", "Email/password connects to the CHIRP API when CHIRP_API_BASE_URL is configured. Google uses Android Credential Manager when its server client ID is configured. Facebook and Telegram still require their native/browser token-acquisition flows and provider registration.")
         }
         message?.let { Text(it, color = if (it.contains("signed in", true)) Color(0xFF71F0BE) else Color(0xFFFFC76A), fontSize = 12.sp) }
         Spacer(Modifier.height(16.dp))
@@ -128,4 +155,27 @@ private fun AuthCard(title: String, description: String) {
             Text(description, color = Color(0xFF94A3B8), fontSize = 12.sp)
         }
     }
+}
+
+private suspend fun googleSignIn(context: Context): ChirpSession {
+    val clientId = BuildConfig.CHIRP_GOOGLE_SERVER_CLIENT_ID
+    require(clientId.isNotBlank()) { "Google sign-in is not configured. Set CHIRP_GOOGLE_SERVER_CLIENT_ID." }
+    val nonceBytes = ByteArray(32).also { SecureRandom().nextBytes(it) }
+    val nonce = Base64.encodeToString(nonceBytes, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
+    val option = GetGoogleIdOption.Builder()
+        .setServerClientId(clientId)
+        .setFilterByAuthorizedAccounts(false)
+        .setAutoSelectEnabled(false)
+        .setNonce(nonce)
+        .build()
+    val request = GetCredentialRequest.Builder()
+        .addCredentialOption(option)
+        .build()
+    val result = CredentialManager.create(context).getCredential(context, request)
+    val credential = result.credential
+    if (credential !is CustomCredential || credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+        throw IllegalStateException("Google did not return a supported ID token.")
+    }
+    val googleCredential = GoogleIdTokenCredential.createFrom(credential.data)
+    return ChirpAuthApi.googleLogin(googleCredential.idToken, nonce)
 }
