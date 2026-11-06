@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.codephrex.chirp.auth.ChirpAuthScreen
 import com.codephrex.chirp.orb.ChirpOrb
 import com.codephrex.chirp.orb.OrbState
 import com.codephrex.chirp.profile.ChirpCountry
@@ -135,6 +136,11 @@ fun ChirpHomeScreen() {
                 draftPhotoUri = chosenUri
             }
         }
+    }
+
+    if (activeUserBarDestination == "Sign in / Sign out") {
+        ChirpAuthScreen(onBack = { activeUserBarDestination = null })
+        return
     }
 
     if (activeUserBarDestination != null) {
