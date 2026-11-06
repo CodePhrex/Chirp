@@ -98,13 +98,7 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
             chirpCountries.firstOrNull { it.code == code }
         })
     }
-    var homeCountry by remember {
-        mutableStateOf(profilePrefs.getString("home_country_code", null)?.let { code ->
-            chirpCountries.firstOrNull { it.code == code }
-        })
-    }
     var showNationality by remember { mutableStateOf(profilePrefs.getBoolean("show_nationality", true)) }
-    var showHomeCountry by remember { mutableStateOf(profilePrefs.getBoolean("show_home_country", true)) }
     var profileDisplayName by remember { mutableStateOf(profilePrefs.getString("profile_display_name", "") ?: "") }
     var profileBio by remember { mutableStateOf(profilePrefs.getString("profile_bio", "") ?: "") }
     var activityStatus by remember { mutableStateOf(profilePrefs.getString("activity_status", "Available") ?: "Available") }
@@ -280,24 +274,14 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
         ) {
             ChirpProfileFlagsScreen(
                 nationality = nationality,
-                homeCountry = homeCountry,
                 showNationality = showNationality,
-                showHomeCountry = showHomeCountry,
                 onNationalityChange = {
                     nationality = it
                     profilePrefs.edit().putString("nationality_code", it?.code).apply()
                 },
-                onHomeCountryChange = {
-                    homeCountry = it
-                    profilePrefs.edit().putString("home_country_code", it?.code).apply()
-                },
                 onShowNationalityChange = {
                     showNationality = it
                     profilePrefs.edit().putBoolean("show_nationality", it).apply()
-                },
-                onShowHomeCountryChange = {
-                    showHomeCountry = it
-                    profilePrefs.edit().putBoolean("show_home_country", it).apply()
                 },
                 displayName = profileDisplayName,
                 onDisplayNameChange = {
@@ -365,7 +349,6 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                 }
                 ChirpUserBarMenu(
                     nationalityFlag = nationality?.takeIf { showNationality }?.flag,
-                    homeCountryFlag = homeCountry?.takeIf { showHomeCountry }?.flag,
                     onDestination = { destination ->
                         if (destination == "Profile") selectedTab = "Profile"
                         else activeUserBarDestination = destination
