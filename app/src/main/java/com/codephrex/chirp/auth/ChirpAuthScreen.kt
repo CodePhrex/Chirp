@@ -1,6 +1,6 @@
 package com.codephrex.chirp.auth
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.content.Context
 import android.content.ContextWrapper
 import android.util.Base64
@@ -181,7 +181,7 @@ fun ChirpAuthScreen(onBack: () -> Unit) {
             ) { Text("Continue with Google") }
             OutlinedButton(
                 onClick = {
-                    val activity = context.findActivity()
+                    val activity = context.findComponentActivity()
                     if (activity == null) {
                         message = "Unable to start Facebook sign-in from this screen."
                     } else {
@@ -257,11 +257,11 @@ private suspend fun googleSignIn(context: Context): ChirpSession {
     return ChirpAuthApi.googleLogin(googleCredential.idToken, nonce)
 }
 
-private fun Context.findActivity(): Activity? {
+private fun Context.findComponentActivity(): ComponentActivity? {
     var current: android.content.Context = this
     while (current is ContextWrapper) {
-        if (current is Activity) return current
+        if (current is ComponentActivity) return current
         current = current.baseContext
     }
-    return current as? Activity
+    return current as? ComponentActivity
 }
