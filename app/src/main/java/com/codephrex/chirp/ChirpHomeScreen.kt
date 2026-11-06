@@ -65,7 +65,7 @@ import com.codephrex.chirp.profile.ChirpProfileFlagsScreen
 import com.codephrex.chirp.profile.chirpCountries
 
 @Composable
-fun ChirpHomeScreen() {
+fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
     val context = LocalContext.current
     val systemAnimationsOff = remember {
         runCatching {
@@ -83,7 +83,7 @@ fun ChirpHomeScreen() {
     val scope = rememberCoroutineScope()
     val profilePrefs = remember { context.getSharedPreferences("chirp_profile", android.content.Context.MODE_PRIVATE) }
     var showProfile by remember { mutableStateOf(false) }
-    var activeUserBarDestination by remember { mutableStateOf<String?>(null) }
+    var activeUserBarDestination by remember { mutableStateOf(if (openAccountOnStart) "Sign in / Sign out" else null) }
     var nationality by remember {
         mutableStateOf(profilePrefs.getString("nationality_code", null)?.let { code ->
             chirpCountries.firstOrNull { it.code == code }
