@@ -159,3 +159,34 @@ The connection lifecycle now has explicit presentation states: CONNECTING, AUTHE
 The Home screen includes a clearly labeled visual preview sequence. This preview is not a network operation and must never be wired to microphone or session claims. Production state changes must be emitted by the authentication/session/signaling services; never advance stages merely because a timer elapsed. Failure, timeout, cancellation and disconnect must transition to ERROR or DISCONNECTED based on actual operation results.
 
 Acceptance: the stage order is covered by unit tests; every state has a non-color text equivalent; the completion halo only follows a confirmed success event in production; reduced-motion is respected; no visual transition delays disconnect, mute or microphone-stop.
+
+
+## Official Orb category system (2026-11-06)
+
+CHIRP supports an extensible Orb family. Water / Liquid Drop remains the default and primary brand identity. Other categories are selectable per contact; each keeps the shared CHIRP cobalt/cyan palette, translucent material, refractive highlights, accessibility semantics, and the same state-driven communication choreography.
+
+| Category | Initial selectable designs | Visual language |
+|---|---|---|
+| Water | Liquid Drop, Wave Form | Droplets, fluid contours and layered waves |
+| Fire | Flame Core, Smoke Spiral | Flame silhouette, vapor trails and rising smoke |
+| Hypercube | Tesseract, Frequency Grid | Nested dimensional geometry and frequency lattice |
+| Plasma | Plasma Core, Magnetic Field | Charged core, electrical arcs and magnetic structures |
+| Wind | Wind Vortex, Air Ribbon | Atmospheric vortex and flowing ribbons |
+| Crystal | Prism, Crystal Shards | Faceted refractive forms and geometric fragments |
+
+### Personalization and persistence
+
+- Each contact stores a stable `orbStyleId`; missing or unknown IDs resolve safely to `liquid_drop`, preserving compatibility with existing saved contacts.
+- Users select a category and an individual design within it independently for each contact.
+- Existing per-contact color, size and wallpaper customization remains available.
+- Style selection changes presentation only; it does not change microphone, PTT, floor-control, signaling or session behavior.
+- New categories and styles are additive and must not change existing contacts' default.
+
+### Category-family acceptance criteria
+
+1. Each category has a distinct silhouette or geometric language, not merely a recolor.
+2. Every design responds to the same communication states and recovery behavior.
+3. Transmit waves remain outward and receive energy inward across all categories.
+4. Reduced-motion, TalkBack descriptions and contact customization continue to work.
+5. Unknown persisted style IDs fall back to Water / Liquid Drop without data loss.
+6. CI and screenshot review must verify all six categories before the category renderer is considered production-complete.
