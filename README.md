@@ -14,6 +14,7 @@ CHIRP is an Android-first, internet-connected push-to-talk platform designed for
 
 - Premium, modern and easy-to-navigate Android experience.
 - Hold-to-talk voice communication with clear transmission and speaker states.
+- Signature animated **CHIRP Orb** as the visual communication display and notification prompter.
 - Direct one-to-one communication, public/private channels and private parties.
 - Server-authoritative push-to-talk floor control.
 - Privacy-first design and a deliberate end-to-end encryption architecture for private voice.
@@ -22,7 +23,7 @@ CHIRP is an Android-first, internet-connected push-to-talk platform designed for
 
 ## Current project status
 
-This repository is in **Phase 0 — product and engineering foundation**. The product specification and implementation architecture are being established before real-time audio implementation begins. No production-ready Android client or media service is claimed at this stage.
+This repository is in **Phase 0 — product and engineering foundation**. The product specification and implementation architecture are being established before real-time audio implementation begins. The CHIRP Orb experience is now specified for the Android UI foundation; it is not yet implemented. No production-ready Android client or media service is claimed at this stage.
 
 See [the roadmap](docs/ROADMAP.md) for implementation gates and acceptance criteria.
 
@@ -32,6 +33,7 @@ See [the roadmap](docs/ROADMAP.md) for implementation gates and acceptance crite
 |---|---|
 | [Product specification](docs/PRODUCT_SPECIFICATION.md) | Product scope, personas, features and release requirements |
 | [Architecture](docs/ARCHITECTURE.md) | Android, backend, signaling and media architecture |
+| [CHIRP Orb experience](docs/ORB_EXPERIENCE.md) | Animated orb states, prompts, accessibility and delivery criteria |
 | [Security](docs/SECURITY.md) | Threat model, encryption requirements and privacy controls |
 | [Deployment](docs/DEPLOYMENT.md) | Self-hosted infrastructure and operational plan |
 | [Roadmap](docs/ROADMAP.md) | Development phases and definition of done |
@@ -52,16 +54,17 @@ Technology choices are proposed baselines. Versions, licenses, encryption compat
 
 1. Voice is the primary interaction; messaging is complementary.
 2. PTT must be obvious, responsive and safe to operate.
-3. The server is authoritative for identity, permissions and speaking-floor ownership.
-4. Private voice must not be described as end-to-end encrypted until the complete media/key-management design is implemented and independently reviewed.
-5. No voice recording by default.
-6. Background microphone use must be explicit, visible and compliant with Android platform requirements.
-7. Build working, testable increments; do not treat mock screens as completed functionality.
+3. The CHIRP Orb communicates status but never replaces accessible text, system notifications or explicit controls.
+4. The server is authoritative for identity, permissions and speaking-floor ownership.
+5. Private voice must not be described as end-to-end encrypted until the complete media/key-management design is implemented and independently reviewed.
+6. No voice recording by default.
+7. Background microphone use must be explicit, visible and compliant with Android platform requirements.
+8. Build working, testable increments; do not treat mock screens as completed functionality.
 
 ## Initial development gates
 
 1. Repository and build foundation.
-2. Android design system, navigation and authentication.
+2. Android design system, CHIRP Orb, navigation and authentication.
 3. Direct one-to-one PTT between independent devices.
 4. Multi-user channels and private parties.
 5. Encryption, key lifecycle and security review.
