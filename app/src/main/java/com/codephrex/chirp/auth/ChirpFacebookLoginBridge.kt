@@ -2,6 +2,7 @@ package com.codephrex.chirp.auth
 
 import android.app.Activity
 import com.facebook.CallbackManager
+import com.facebook.FacebookSdk
 import com.facebook.FacebookCallback
 import com.facebook.FacebookException
 import com.facebook.login.LoginManager
@@ -19,6 +20,13 @@ object ChirpFacebookLoginBridge {
             onError("Facebook sign-in is not configured. Set CHIRP_FACEBOOK_APP_ID and CHIRP_FACEBOOK_CLIENT_TOKEN.")
             return
         }
+        if (!FacebookSdk.isInitialized()) {
+            FacebookSdk.setApplicationId(com.codephrex.chirp.BuildConfig.CHIRP_FACEBOOK_APP_ID)
+            FacebookSdk.setClientToken(com.codephrex.chirp.BuildConfig.CHIRP_FACEBOOK_CLIENT_TOKEN)
+            @Suppress("DEPRECATION")
+            FacebookSdk.sdkInitialize(activity.applicationContext)
+        }
+        FacebookSdk.fullyInitialize()
         LoginManager.getInstance().registerCallback(callbackManager, object : FacebookCallback<LoginResult> {
             override fun onSuccess(result: LoginResult) {
                 onToken(result.accessToken.token)
