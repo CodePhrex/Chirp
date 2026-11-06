@@ -2,6 +2,7 @@ package com.codephrex.chirp
 
 import android.provider.Settings
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.codephrex.chirp.orb.ChirpOrb
 import com.codephrex.chirp.orb.OrbState
+import com.codephrex.chirp.profile.ChirpCountry
+import com.codephrex.chirp.profile.ChirpProfileFlagsScreen
 
 @Composable
 fun ChirpHomeScreen() {
@@ -52,6 +55,32 @@ fun ChirpHomeScreen() {
     var reduceMotion by remember { mutableStateOf(systemAnimationsOff) }
     var selectedState by remember { mutableStateOf(OrbState.IDLE) }
     var promptExpanded by remember { mutableStateOf(false) }
+    var showProfile by remember { mutableStateOf(false) }
+    var nationality by remember { mutableStateOf<ChirpCountry?>(null) }
+    var homeCountry by remember { mutableStateOf<ChirpCountry?>(null) }
+    var showNationality by remember { mutableStateOf(true) }
+    var showHomeCountry by remember { mutableStateOf(true) }
+
+    if (showProfile) {
+        Column(
+            modifier = Modifier.fillMaxSize()
+                .background(Color(0xFF080E19))
+                .verticalScroll(rememberScrollState())
+        ) {
+            ChirpProfileFlagsScreen(
+                nationality = nationality,
+                homeCountry = homeCountry,
+                showNationality = showNationality,
+                showHomeCountry = showHomeCountry,
+                onNationalityChange = { nationality = it },
+                onHomeCountryChange = { homeCountry = it },
+                onShowNationalityChange = { showNationality = it },
+                onShowHomeCountryChange = { showHomeCountry = it },
+                onBack = { showProfile = false }
+            )
+        }
+        return
+    }
 
     Column(
         modifier = Modifier
@@ -85,13 +114,30 @@ fun ChirpHomeScreen() {
                     letterSpacing = 2.sp
                 )
             }
-            Surface(color = Color(0xFF10263A), shape = RoundedCornerShape(50)) {
+            Column(horizontalAlignment = Alignment.End) {
+                Row(
+                    modifier = Modifier.clickable { showProfile = true }.padding(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Text("●", color = Color(0xFF65DDF2), fontSize = 17.sp)
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("MY PROFILE", color = Color(0xFFF5F7FA), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            listOfNotNull(
+                                nationality?.takeIf { showNationality }?.flag,
+                                homeCountry?.takeIf { showHomeCountry }?.flag
+                            ).joinToString("  ").ifBlank { "Set your flags" },
+                            color = Color(0xFF65DDF2),
+                            fontSize = 14.sp
+                        )
+                    }
+                }
                 Text(
-                    "ORBITAL UI PREVIEW",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                    color = Color(0xFF65DDF2),
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.Bold,
+                    "EDIT PROFILE",
+                    modifier = Modifier.clickable { showProfile = true }.padding(4.dp),
+                    color = Color(0xFF8294AD),
+                    fontSize = 8.sp,
                     letterSpacing = 1.sp
                 )
             }
