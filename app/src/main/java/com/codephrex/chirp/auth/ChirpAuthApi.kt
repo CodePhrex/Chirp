@@ -21,6 +21,9 @@ object ChirpAuthApi {
     suspend fun login(email: String, password: String) =
         postSession("login", JSONObject().put("email", email).put("password", password))
 
+    suspend fun googleLogin(idToken: String, nonce: String) =
+        postSession("google", JSONObject().put("idToken", idToken).put("nonce", nonce))
+
     suspend fun refresh(refreshToken: String) =
         postSession("refresh", JSONObject().put("refreshToken", refreshToken))
 
