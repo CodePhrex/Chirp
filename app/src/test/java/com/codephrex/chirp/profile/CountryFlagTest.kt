@@ -1,7 +1,6 @@
 package com.codephrex.chirp.profile
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class CountryFlagTest {
