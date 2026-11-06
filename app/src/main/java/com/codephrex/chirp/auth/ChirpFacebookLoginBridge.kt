@@ -11,6 +11,7 @@ import com.facebook.login.LoginResult
 object ChirpFacebookLoginBridge {
     private val callbackManager: CallbackManager by lazy { CallbackManager.Factory.create() }
 
+    @Suppress("DEPRECATION")
     fun start(
         activity: Activity,
         onToken: (String) -> Unit,
@@ -23,7 +24,6 @@ object ChirpFacebookLoginBridge {
         if (!FacebookSdk.isInitialized()) {
             FacebookSdk.setApplicationId(com.codephrex.chirp.BuildConfig.CHIRP_FACEBOOK_APP_ID)
             FacebookSdk.setClientToken(com.codephrex.chirp.BuildConfig.CHIRP_FACEBOOK_CLIENT_TOKEN)
-            @Suppress("DEPRECATION")
             FacebookSdk.sdkInitialize(activity.applicationContext)
         }
         FacebookSdk.fullyInitialize()
