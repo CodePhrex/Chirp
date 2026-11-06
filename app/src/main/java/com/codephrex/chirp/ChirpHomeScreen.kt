@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +60,7 @@ fun ChirpHomeScreen() {
                     listOf(Color(0xFF0B1526), Color(0xFF080E19), Color(0xFF060B13))
                 )
             )
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp, vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -82,10 +84,7 @@ fun ChirpHomeScreen() {
                     letterSpacing = 2.sp
                 )
             }
-            Surface(
-                color = Color(0xFF10263A),
-                shape = RoundedCornerShape(50)
-            ) {
+            Surface(color = Color(0xFF10263A), shape = RoundedCornerShape(50)) {
                 Text(
                     "ORBITAL UI PREVIEW",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -98,10 +97,8 @@ fun ChirpHomeScreen() {
         }
 
         Spacer(Modifier.height(34.dp))
-
         Text(
-            "Your voice.
-Your circle.",
+            "Your voice.\\nYour circle.",
             color = Color(0xFFF5F7FA),
             fontSize = 31.sp,
             lineHeight = 37.sp,
@@ -118,7 +115,6 @@ Your circle.",
         Spacer(Modifier.height(22.dp))
         ChirpOrb(
             state = selectedState,
-            modifier = Modifier,
             reduceMotion = reduceMotion,
             diameter = 236.dp
         )
@@ -132,9 +128,7 @@ Your circle.",
         Spacer(Modifier.height(6.dp))
         Text(
             selectedState.prompt,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
             color = Color(0xFFB4C0D0),
             fontSize = 13.sp,
             textAlign = TextAlign.Center
@@ -151,9 +145,7 @@ Your circle.",
         )
         Spacer(Modifier.height(10.dp))
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             OrbState.demoStates.forEach { state ->
