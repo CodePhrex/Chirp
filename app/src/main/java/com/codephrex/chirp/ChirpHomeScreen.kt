@@ -1,11 +1,14 @@
 package com.codephrex.chirp
 
 import android.provider.Settings
+import org.json.JSONArray
+import org.json.JSONObject
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -80,15 +83,26 @@ fun ChirpHomeScreen() {
     }
     var showNationality by remember { mutableStateOf(profilePrefs.getBoolean("show_nationality", true)) }
     var showHomeCountry by remember { mutableStateOf(profilePrefs.getBoolean("show_home_country", true)) }
-    var contactName by remember { mutableStateOf(profilePrefs.getString("orb_contact_name", "") ?: "") }
-    var contactPortrait by remember {
-        mutableStateOf(profilePrefs.getString("orb_contact_photo_uri", null)?.let { raw ->
-            runCatching {
-                context.contentResolver.openInputStream(Uri.parse(raw))?.use { stream ->
-                    BitmapFactory.decodeStream(stream)?.asImageBitmap()
-                }
-            }.getOrNull()
-        })
+    data class ContactEntry(val id: String, val name: String, val photoUri: String?)
+    fun readContacts(): List<ContactEntry> = runCatching {
+        val array = JSONArray(profilePrefs.getString("saved_contacts", "[]") ?: "[]")
+        List(array.length()) { index ->
+            val item = array.getJSONObject(index)
+            ContactEntry(item.getString("id"), item.getString("name"), item.optString("photoUri").takeIf { it.isNotBlank() })
+        }
+    }.getOrDefault(emptyList())
+    var contacts by remember { mutableStateOf(readContacts()) }
+    var selectedContactId by remember { mutableStateOf(profilePrefs.getString("selected_contact_id", null)) }
+    val selectedContact = contacts.firstOrNull { it.id == selectedContactId }
+    var draftContactName by remember { mutableStateOf("") }
+    var draftPhotoUri by remember { mutableStateOf<String?>(null) }
+    fun persistContacts(updated: List<ContactEntry>) {
+        val array = JSONArray()
+        updated.forEach { contact ->
+            array.put(JSONObject().put("id", contact.id).put("name", contact.name).put("photoUri", contact.photoUri ?: ""))
+        }
+        profilePrefs.edit().putString("saved_contacts", array.toString()).apply()
+        contacts = updated
     }
     val contactPhotoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -97,15 +111,7 @@ fun ChirpHomeScreen() {
             runCatching {
                 context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            val bitmap = runCatching {
-                context.contentResolver.openInputStream(uri)?.use { stream ->
-                    BitmapFactory.decodeStream(stream)?.asImageBitmap()
-                }
-            }.getOrNull()
-            if (bitmap != null) {
-                contactPortrait = bitmap
-                profilePrefs.edit().putString("orb_contact_photo_uri", uri.toString()).apply()
-            }
+            draftPhotoUri = uri.toString()
         }
     }
 
@@ -209,47 +215,109 @@ fun ChirpHomeScreen() {
         )
 
         Spacer(Modifier.height(22.dp))
-        ChirpOrb(
-            state = selectedState,
-            reduceMotion = reduceMotion,
-            diameter = 236.dp,
-            contactPortrait = contactPortrait,
-            focusedContactName = contactName.takeIf { contactPortrait != null && it.isNotBlank() },
-            onClick = { promptExpanded = !promptExpanded }
-        )
+        Crossfade(
+            targetState = selectedContact,
+            label = "contact-orb-focus"
+        ) { focused ->
+            val focusedImage = remember(focused?.photoUri) {
+                focused?.photoUri?.let { raw ->
+                    runCatching {
+                        val uri = Uri.parse(raw)
+                        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+                        val sample = maxOf(1, maxOf(bounds.outWidth, bounds.outHeight) / 768)
+                        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+                        context.contentResolver.openInputStream(uri)?.use { stream ->
+                            BitmapFactory.decodeStream(stream, null, options)?.asImageBitmap()
+                        }
+                    }.getOrNull()
+                }
+            }
+            ChirpOrb(
+                state = selectedState,
+                reduceMotion = reduceMotion,
+                diameter = 236.dp,
+                contactPortrait = focusedImage,
+                focusedContactName = focused?.name,
+                onClick = { promptExpanded = !promptExpanded }
+            )
+        }
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = Color(0xFF101A29),
             shape = RoundedCornerShape(16.dp)
         ) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("ORB CONTACT", color = Color(0xFF65DDF2), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("CONTACTS · ORB FOCUS", color = Color(0xFF65DDF2), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                if (contacts.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        contacts.forEach { contact ->
+                            AssistChip(
+                                onClick = {
+                                    selectedContactId = contact.id
+                                    profilePrefs.edit().putString("selected_contact_id", contact.id).apply()
+                                },
+                                label = { Text(contact.name) },
+                                colors = AssistChipDefaults.assistChipColors(
+                                    containerColor = if (selectedContactId == contact.id) Color(0xFF17415B) else Color(0xFF172235),
+                                    labelColor = Color(0xFFE4F5FA)
+                                )
+                            )
+                        }
+                    }
+                } else {
+                    Text("Add people to your CHIRP circle. Choose one to bring their portrait into the Orb.", color = Color(0xFF8294AD), fontSize = 12.sp)
+                }
                 OutlinedTextField(
-                    value = contactName,
-                    onValueChange = {
-                        contactName = it
-                        profilePrefs.edit().putString("orb_contact_name", it).apply()
-                    },
+                    value = draftContactName,
+                    onValueChange = { draftContactName = it },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     label = { Text("Contact display name") },
-                    placeholder = { Text("Name shown with the Orb") }
+                    placeholder = { Text("Enter a name") }
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(onClick = {
                         contactPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    }) { Text(if (contactPortrait == null) "Add profile photo" else "Change photo") }
-                    if (contactPortrait != null) {
+                    }) { Text(if (draftPhotoUri == null) "Choose photo" else "Photo selected") }
+                    Button(
+                        enabled = draftContactName.isNotBlank(),
+                        onClick = {
+                            val newContact = ContactEntry(
+                                id = java.util.UUID.randomUUID().toString(),
+                                name = draftContactName.trim(),
+                                photoUri = draftPhotoUri
+                            )
+                            val updated = contacts + newContact
+                            persistContacts(updated)
+                            selectedContactId = newContact.id
+                            profilePrefs.edit().putString("selected_contact_id", newContact.id).apply()
+                            draftContactName = ""
+                            draftPhotoUri = null
+                        }
+                    ) { Text("Add contact") }
+                }
+                if (selectedContact != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Orb focus: ${selectedContact.name}", color = Color(0xFFB8EAF4), fontSize = 12.sp)
                         TextButton(onClick = {
-                            contactPortrait = null
-                            profilePrefs.edit().remove("orb_contact_photo_uri").apply()
-                        }) { Text("Remove") }
+                            val updated = contacts.filterNot { it.id == selectedContact.id }
+                            persistContacts(updated)
+                            selectedContactId = updated.firstOrNull()?.id
+                            profilePrefs.edit().putString("selected_contact_id", selectedContactId).apply()
+                        }) { Text("Remove contact") }
                     }
                 }
                 Text(
-                    if (contactPortrait != null) "This contact portrait is blended into the Orb animation."
-                    else "Add a contact photo to fuse their portrait into the Orb's animated energy chamber.",
+                    "Select a saved contact to transition their portrait into the Orb. Photos stay on this device in this prototype.",
                     color = Color(0xFF8294AD),
                     fontSize = 11.sp
                 )
