@@ -1,6 +1,6 @@
 # CHIRP Orb Experience Specification
 
-**Status:** OFFICIAL CHIRP BRAND STANDARD — user-approved liquid-droplet Orb concept; renderer implementation pending  
+**Status:** OFFICIAL CHIRP BRAND STANDARD — user-approved liquid-droplet Orb; renderer implementation updated, CI and device visual verification pending  
 **Target phase:** G1 Android shell and identity, with live communication bindings added in G2/G3 and background notifications in G5.
 
 ## Official brand approval and visual reference
@@ -152,7 +152,7 @@ Keep event-to-state mapping outside the composable. The composable renders state
 - **G5:** Connect background notification prompts and supported foreground-service status. Preserve Android system notification behavior when the in-app orb is not visible.
 
 
-## Connection handshake animation extension
+## Renderer implementation update (2026-11-06)\n\nThe renderer on `feature/orb-liquid-redesign` has been updated to better follow this approved specification: an asymmetric droplet with a narrowed liquid crown and weighted lower volume, deep translucent cobalt volume, refractive cyan current, layered specular reflections, a thin rim highlight, directional transmit/receive wave fronts, restrained connection progress, and spring-interpolated state recovery. Optional `transmitLevel` and `receiveLevel` inputs accept bounded 0–1 safe envelope metadata; without metadata the renderer remains restrained and state-driven. The composable remains presentation-only and does not control microphone or floor authority.\n\nThis is an implementation iteration, not a claim of pixel-perfect matching to the approved concept board. CI, screenshot review across canonical states, reduced-motion checks and mid-range Android performance validation must pass before the renderer is marked complete.\n\n## Connection handshake animation extension
 
 The connection lifecycle now has explicit presentation states: CONNECTING, AUTHENTICATING, ESTABLISHING, CONNECTED, COMPLETED and DISCONNECTED. The Orb renders a state-driven progress arc that advances as the connection stage changes. COMPLETED triggers a single expanding green completion halo; CONNECTED remains the stable post-completion state. State text and TalkBack descriptions remain available and reduced-motion suppresses animated progress/completion effects.
 
