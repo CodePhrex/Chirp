@@ -1,11 +1,12 @@
 package com.codephrex.chirp.orb
 
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -15,16 +16,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -33,9 +31,12 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.cos
-import kotlin.math.min
 import kotlin.math.sin
 
+/**
+ * CHIRP's signature liquid-glass Orb. Rendering is presentation-only; session,
+ * microphone and talk-floor authority remain outside this composable.
+ */
 @Composable
 fun ChirpOrb(
     state: OrbState,
@@ -44,294 +45,157 @@ fun ChirpOrb(
     diameter: Dp = 236.dp,
     contactPortrait: ImageBitmap? = null,
     focusedContactName: String? = null,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
+    orbColor: Color? = null
 ) {
-    val pulse: Float
-    val rotation: Float
-    val orbit: Float
-    val connectionProgress by animateFloatAsState(
-        targetValue = when (state) {
-            OrbState.CONNECTING -> 0.22f
-            OrbState.AUTHENTICATING -> 0.46f
-            OrbState.ESTABLISHING -> 0.76f
-            OrbState.CONNECTED, OrbState.COMPLETED, OrbState.LISTENING,
-            OrbState.RECEIVING, OrbState.REQUESTING_FLOOR, OrbState.TRANSMITTING -> 1f
-            else -> 0f
-        },
-        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 720, easing = FastOutSlowInEasing),
-        label = "connection-progress"
+    val transition = rememberInfiniteTransition(label = "chirp-liquid-rest")
+    val breathe by transition.animateFloat(
+        initialValue = 0.985f,
+        targetValue = 1.015f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "liquid-breath"
     )
-    val completionProgress by animateFloatAsState(
-        targetValue = if (state == OrbState.COMPLETED && !reduceMotion) 1f else 0f,
-        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 1050, easing = FastOutSlowInEasing),
-        label = "connection-completion"
+    val flow by transition.animateFloat(
+        initialValue = -1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1800, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "liquid-flow"
     )
-
-    if (reduceMotion) {
-        pulse = 1f
-        rotation = 0f
-        orbit = 0f
-    } else {
-        val transition = rememberInfiniteTransition(label = "chirp-orb")
-        val animatedPulse by transition.animateFloat(
-            initialValue = 0.97f,
-            targetValue = 1.035f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(2400, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "core-breathe"
-        )
-        val animatedRotation by transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 360f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(18000, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Restart
-            ),
-            label = "orbital-rotation"
-        )
-        val animatedOrbit by transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 360f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(7200, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Restart
-            ),
-            label = "satellite-orbit"
-        )
-        pulse = animatedPulse
-        rotation = animatedRotation
-        orbit = animatedOrbit
-    }
+    val transmitTarget = if (state == OrbState.TRANSMITTING || state == OrbState.REQUESTING_FLOOR) 1f else 0f
+    val receiveTarget = if (state == OrbState.RECEIVING || state == OrbState.LISTENING || state == OrbState.BUSY) 1f else 0f
+    val connectTarget = if (state == OrbState.CONNECTING || state == OrbState.AUTHENTICATING || state == OrbState.ESTABLISHING) 0.42f else 0f
+    val transmit by animateFloatAsState(transmitTarget, spring(dampingRatio = 0.62f, stiffness = 260f), label = "orb-transmit")
+    val receive by animateFloatAsState(receiveTarget, spring(dampingRatio = 0.62f, stiffness = 260f), label = "orb-receive")
+    val connect by animateFloatAsState(connectTarget, spring(dampingRatio = 0.72f, stiffness = 220f), label = "orb-connect")
+    val accent = orbColor ?: state.color
+    val motion = if (reduceMotion) 0f else 1f
+    val pulse = if (reduceMotion) 1f else breathe
 
     Box(
-        modifier = modifier
-            .size(diameter)
+        modifier = modifier.size(diameter)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .semantics {
-                contentDescription = focusedContactName?.let { "CHIRP communication orb focused on $it. Contact portrait is shown inside the Orb." } ?: "CHIRP communication orb. Tap to expand the current status prompt."
+                contentDescription = focusedContactName?.let { "CHIRP liquid communication Orb focused on $it" }
+                    ?: "CHIRP liquid communication Orb"
                 stateDescription = state.description
                 liveRegion = LiveRegionMode.Polite
             }
     ) {
-        Canvas(Modifier.matchParentSize()) {
-            val radius = min(size.width, size.height) / 2f
-            val center = this.center
-            val accent = state.color
-            val faint = accent.copy(alpha = 0.16f)
+        Canvas(Modifier.size(diameter)) {
+            val w = size.width
+            val h = size.height
+            val cx = w * 0.5f
+            val cy = h * 0.5f
+            val radius = minOf(w, h) * 0.405f
+            val deformation = (transmit * 0.13f + receive * 0.105f + connect * 0.055f) * motion
+            val drift = if (reduceMotion) 0f else flow
+            val squeezeX = 1f - transmit * 0.045f + receive * 0.025f
+            val stretchY = 1f + transmit * 0.065f - receive * 0.035f
 
-            // Diffuse atmospheric glow behind the instrument.
+            // Soft atmospheric glow.
             drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(accent.copy(alpha = 0.22f), accent.copy(alpha = 0.055f), Color.Transparent),
-                    center = center,
-                    radius = radius * 0.98f
+                Brush.radialGradient(
+                    listOf(accent.copy(alpha = 0.30f), accent.copy(alpha = 0.09f), Color.Transparent),
+                    center = Offset(cx, cy), radius = radius * 1.55f
                 ),
-                radius = radius * 0.98f,
-                center = center
+                radius = radius * 1.55f,
+                center = Offset(cx, cy)
             )
 
-            // Fine outer guide rings.
-            drawCircle(color = Color.White.copy(alpha = 0.13f), radius = radius * 0.91f, center = center, style = Stroke(1.dp.toPx()))
-            drawCircle(color = faint, radius = radius * 0.83f, center = center, style = Stroke(1.dp.toPx()))
-            drawCircle(color = Color.White.copy(alpha = 0.07f), radius = radius * 0.72f, center = center, style = Stroke(0.7.dp.toPx()))
-
-            // State-driven connection progress: each handshake stage advances the luminous arc.
-            if (connectionProgress > 0f) {
-                drawArc(
-                    color = accent.copy(alpha = 0.95f),
-                    startAngle = -90f,
-                    sweepAngle = 360f * connectionProgress,
-                    useCenter = false,
-                    topLeft = Offset(center.x - radius * 0.94f, center.y - radius * 0.94f),
-                    size = androidx.compose.ui.geometry.Size(radius * 1.88f, radius * 1.88f),
-                    style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round)
-                )
+            // One continuous organic droplet silhouette. The four bezier lobes
+            // flex with incoming/outgoing energy and settle to a smooth rest shape.
+            val top = Offset(cx + radius * deformation * drift * 0.45f, cy - radius * (1.10f + deformation * 0.22f) * pulse)
+            val right = Offset(cx + radius * squeezeX, cy + radius * deformation * drift)
+            val bottom = Offset(cx - radius * deformation * drift * 0.25f, cy + radius * stretchY)
+            val left = Offset(cx - radius * squeezeX, cy - radius * deformation * drift * 0.55f)
+            val body = Path().apply {
+                moveTo(top.x, top.y)
+                cubicTo(cx + radius * 0.74f, cy - radius * 0.93f, cx + radius * 1.10f, cy - radius * 0.35f, right.x, right.y)
+                cubicTo(cx + radius * 1.05f, cy + radius * 0.63f, cx + radius * 0.55f, cy + radius * (1.02f + deformation * 0.1f), bottom.x, bottom.y)
+                cubicTo(cx - radius * 0.62f, cy + radius * 1.02f, cx - radius * 1.08f, cy + radius * 0.52f, left.x, left.y)
+                cubicTo(cx - radius * 1.06f, cy - radius * 0.42f, cx - radius * 0.62f, cy - radius * 0.98f, top.x, top.y)
+                close()
             }
-
-            // A one-shot expanding completion halo confirms a successful connection.
-            if (completionProgress > 0f) {
-                val haloRadius = radius * (0.43f + 0.53f * completionProgress)
-                drawCircle(
-                    color = Color(0xFF71F0BE).copy(alpha = 0.72f * (1f - completionProgress)),
-                    radius = haloRadius,
-                    center = center,
-                    style = Stroke(width = (2.5f * (1f - completionProgress) + 0.5f).dp.toPx())
+            drawPath(
+                body,
+                Brush.linearGradient(
+                    listOf(Color(0xFF8DEEFF), Color(0xFF147AC2), Color(0xFF06234B), Color(0xFF0C5B9B)),
+                    start = Offset(cx - radius, cy - radius),
+                    end = Offset(cx + radius, cy + radius)
                 )
-                drawCircle(
-                    color = Color(0xFF71F0BE).copy(alpha = 0.10f * (1f - completionProgress)),
-                    radius = haloRadius,
-                    center = center
-                )
-            }
-
-            // Rotating segmented telemetry ring.
-            rotate(rotation, pivot = center) {
-                drawArc(
-                    color = accent.copy(alpha = 0.9f),
-                    startAngle = 205f,
-                    sweepAngle = 92f,
-                    useCenter = false,
-                    topLeft = Offset(center.x - radius * 0.88f, center.y - radius * 0.88f),
-                    size = androidx.compose.ui.geometry.Size(radius * 1.76f, radius * 1.76f),
-                    style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round)
-                )
-                drawArc(
-                    color = Color.White.copy(alpha = 0.62f),
-                    startAngle = 24f,
-                    sweepAngle = 42f,
-                    useCenter = false,
-                    topLeft = Offset(center.x - radius * 0.88f, center.y - radius * 0.88f),
-                    size = androidx.compose.ui.geometry.Size(radius * 1.76f, radius * 1.76f),
-                    style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
-                )
-                drawArc(
-                    color = accent.copy(alpha = 0.38f),
-                    startAngle = 92f,
-                    sweepAngle = 34f,
-                    useCenter = false,
-                    topLeft = Offset(center.x - radius * 0.88f, center.y - radius * 0.88f),
-                    size = androidx.compose.ui.geometry.Size(radius * 1.76f, radius * 1.76f),
-                    style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
-                )
-
-                // Instrument calibration marks around the perimeter.
-                for (index in 0 until 48) {
-                    val angle = Math.toRadians(index * 7.5)
-                    val major = index % 4 == 0
-                    val inner = radius * if (major) 0.76f else 0.785f
-                    val outer = radius * 0.82f
-                    val start = Offset(center.x + cos(angle).toFloat() * inner, center.y + sin(angle).toFloat() * inner)
-                    val end = Offset(center.x + cos(angle).toFloat() * outer, center.y + sin(angle).toFloat() * outer)
-                    drawLine(
-                        color = if (major) accent.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.22f),
-                        start = start,
-                        end = end,
-                        strokeWidth = if (major) 1.5.dp.toPx() else 0.7.dp.toPx()
-                    )
-                }
-            }
-
-            // Inner energy chamber: dark glass shell and luminous volume.
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF294C70), Color(0xFF102943), Color(0xFF071321)),
-                    center = center.copy(x = center.x - radius * 0.18f, y = center.y - radius * 0.24f),
-                    radius = radius * 0.74f
-                ),
-                radius = radius * 0.65f * pulse,
-                center = center
             )
-            drawCircle(
-                color = accent.copy(alpha = 0.5f),
-                radius = radius * 0.65f * pulse,
-                center = center,
-                style = Stroke(width = 1.7.dp.toPx())
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color.White.copy(alpha = 0.78f), accent.copy(alpha = 0.62f), Color.Transparent),
-                    center = center.copy(x = center.x - radius * 0.22f, y = center.y - radius * 0.28f),
-                    radius = radius * 0.58f
-                ),
-                radius = radius * 0.56f * pulse,
-                center = center
-            )
+            drawPath(body, Brush.radialGradient(
+                listOf(Color.White.copy(alpha = 0.34f), Color.Transparent, Color(0xFF00152F).copy(alpha = 0.72f)),
+                center = Offset(cx - radius * 0.28f, cy - radius * 0.35f), radius = radius * 1.3f
+            ))
+            drawPath(body, Brush.linearGradient(
+                listOf(Color.White.copy(alpha = 0.82f), accent.copy(alpha = 0.68f), Color.Transparent),
+                start = Offset(cx - radius, cy - radius), end = Offset(cx + radius, cy + radius)
+            ), style = Stroke(width = 2.2.dp.toPx()))
 
-            // Floating orbital satellites.
-            val satelliteRadius = radius * 0.79f
-            for (index in 0 until 3) {
-                val angle = Math.toRadians((orbit + index * 120f).toDouble())
-                val point = Offset(
-                    center.x + cos(angle).toFloat() * satelliteRadius,
-                    center.y + sin(angle).toFloat() * satelliteRadius
-                )
-                drawCircle(color = accent.copy(alpha = 0.18f), radius = 7.dp.toPx(), center = point)
-                drawCircle(color = Color.White.copy(alpha = 0.92f), radius = 2.2.dp.toPx(), center = point)
+            // Curved specular highlight makes the surface read as liquid glass.
+            val highlight = Path().apply {
+                moveTo(cx - radius * 0.63f, cy - radius * 0.16f)
+                cubicTo(cx - radius * 0.48f, cy - radius * 0.83f, cx + radius * 0.06f, cy - radius * 0.91f, cx + radius * 0.39f, cy - radius * 0.66f)
             }
+            drawPath(highlight, Color.White.copy(alpha = 0.68f), style = Stroke(width = 3.2.dp.toPx()))
+            val innerGlow = Path().apply {
+                moveTo(cx - radius * 0.55f, cy + radius * 0.20f)
+                cubicTo(cx - radius * 0.16f, cy + radius * 0.67f, cx + radius * 0.34f, cy + radius * 0.61f, cx + radius * 0.62f, cy + radius * 0.13f)
+            }
+            drawPath(innerGlow, accent.copy(alpha = 0.52f + 0.18f * (transmit + receive)), style = Stroke(width = 4.dp.toPx()))
 
-            // Optional contact portrait is fused into the energy chamber.
-            // It is clipped to the Orb's inner glass and receives the same living signal treatment.
+            // Optional portrait is clipped within the lower inner chamber.
             contactPortrait?.let { portrait ->
-                val portraitRadius = radius * 0.405f * pulse
-                val portraitPath = Path().apply {
-                    addOval(
-                        androidx.compose.ui.geometry.Rect(
-                            center.x - portraitRadius,
-                            center.y - portraitRadius,
-                            center.x + portraitRadius,
-                            center.y + portraitRadius
-                        )
-                    )
+                val portraitRadius = radius * 0.36f
+                val clip = Path().apply {
+                    addOval(androidx.compose.ui.geometry.Rect(cx - portraitRadius, cy - portraitRadius, cx + portraitRadius, cy + portraitRadius))
                 }
-                clipPath(portraitPath) {
+                clipPath(clip) {
                     drawImage(
-                        image = portrait,
-                        dstOffset = IntOffset(
-                            (center.x - portraitRadius).toInt(),
-                            (center.y - portraitRadius).toInt()
-                        ),
-                        dstSize = IntSize(
-                            (portraitRadius * 2f).toInt(),
-                            (portraitRadius * 2f).toInt()
-                        ),
-                        alpha = 0.82f
+                        portrait,
+                        dstOffset = androidx.compose.ui.unit.IntOffset((cx - portraitRadius).toInt(), (cy - portraitRadius).toInt()),
+                        dstSize = androidx.compose.ui.unit.IntSize((portraitRadius * 2).toInt(), (portraitRadius * 2).toInt()),
+                        alpha = 0.78f
                     )
                     drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(Color.Transparent, Color(0xAA071321)),
-                            center = center,
-                            radius = portraitRadius * 1.2f
-                        ),
-                        radius = portraitRadius,
-                        center = center
+                        Brush.radialGradient(listOf(Color.Transparent, Color(0x99001832)), center = Offset(cx, cy), radius = portraitRadius),
+                        radius = portraitRadius, center = Offset(cx, cy)
                     )
                 }
-                drawCircle(
-                    color = accent.copy(alpha = 0.82f),
-                    radius = portraitRadius,
-                    center = center,
-                    style = Stroke(width = 2.dp.toPx())
-                )
-                drawCircle(
-                    color = Color.White.copy(alpha = 0.36f),
-                    radius = portraitRadius * 0.93f,
-                    center = center,
-                    style = Stroke(width = 0.8.dp.toPx())
-                )
+                drawCircle(accent.copy(alpha = 0.85f), portraitRadius, Offset(cx, cy), style = Stroke(2.dp.toPx()))
             }
 
-            // Bright central signal nucleus and concentric signal waves.
-            drawCircle(
-                color = accent.copy(alpha = 0.22f),
-                radius = radius * 0.28f * pulse,
-                center = center
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color.White, accent, Color(0xFF168DCC), Color.Transparent),
-                    center = center,
-                    radius = radius * 0.25f
-                ),
-                radius = radius * 0.22f * pulse,
-                center = center
-            )
-            drawCircle(
-                color = Color.White.copy(alpha = 0.8f),
-                radius = radius * 0.12f,
-                center = center,
-                style = Stroke(width = 1.dp.toPx())
-            )
-            drawArc(
-                color = Color.White.copy(alpha = 0.62f),
-                startAngle = 205f,
-                sweepAngle = 130f,
-                useCenter = false,
-                topLeft = Offset(center.x - radius * 0.43f, center.y - radius * 0.43f),
-                size = androidx.compose.ui.geometry.Size(radius * 0.86f, radius * 0.86f),
-                style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
-            )
+            // Signal waves flow outward while transmitting and inward while receiving.
+            val energy = (transmit + receive).coerceIn(0f, 1f)
+            if (energy > 0.01f) {
+                repeat(3) { index ->
+                    val waveRadius = radius * (0.42f + index * 0.18f + ((drift + 1f) * 0.025f))
+                    drawCircle(
+                        accent.copy(alpha = (0.20f + energy * 0.20f) * (1f - index * 0.22f)),
+                        waveRadius,
+                        Offset(cx, cy),
+                        style = Stroke(width = (1.2f + energy * 1.2f).dp.toPx())
+                    )
+                }
+            }
+            if (connect > 0.01f) {
+                drawArc(accent.copy(alpha = 0.9f), -90f, 360f * connect, false,
+                    topLeft = Offset(cx - radius * 1.18f, cy - radius * 1.18f),
+                    size = Size(radius * 2.36f, radius * 2.36f),
+                    style = Stroke(width = 3.dp.toPx())
+                )
+            }
+            // A compact moving glint reinforces the living surface without satellites.
+            val glintX = cx + cos((drift * 1.1f).toDouble()).toFloat() * radius * 0.58f
+            val glintY = cy - radius * (0.44f + 0.025f * motion)
+            drawCircle(Color.White.copy(alpha = 0.72f), radius * 0.035f, Offset(glintX, glintY))
         }
     }
 }
