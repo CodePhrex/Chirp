@@ -431,13 +431,7 @@ fun ChirpHomeScreen() {
             onClick = {
                 scope.launch {
                     connectionPreviewRunning = true
-                    listOf(
-                        OrbState.CONNECTING,
-                        OrbState.AUTHENTICATING,
-                        OrbState.ESTABLISHING,
-                        OrbState.CONNECTED,
-                        OrbState.COMPLETED
-                    ).forEach { stage ->
+                    OrbState.connectionSequence.forEach { stage ->
                         selectedState = stage
                         delay(850)
                     }
