@@ -14,6 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -36,6 +41,7 @@ fun ChirpOrb(
     modifier: Modifier = Modifier,
     reduceMotion: Boolean = false,
     diameter: Dp = 236.dp,
+    contactPortrait: ImageBitmap? = null,
     onClick: (() -> Unit)? = null
 ) {
     val pulse: Float
@@ -195,6 +201,57 @@ fun ChirpOrb(
                 )
                 drawCircle(color = accent.copy(alpha = 0.18f), radius = 7.dp.toPx(), center = point)
                 drawCircle(color = Color.White.copy(alpha = 0.92f), radius = 2.2.dp.toPx(), center = point)
+            }
+
+            // Optional contact portrait is fused into the energy chamber.
+            // It is clipped to the Orb's inner glass and receives the same living signal treatment.
+            contactPortrait?.let { portrait ->
+                val portraitRadius = radius * 0.405f * pulse
+                val portraitPath = Path().apply {
+                    addOval(
+                        androidx.compose.ui.geometry.Rect(
+                            center.x - portraitRadius,
+                            center.y - portraitRadius,
+                            center.x + portraitRadius,
+                            center.y + portraitRadius
+                        )
+                    )
+                }
+                clipPath(portraitPath) {
+                    drawImage(
+                        image = portrait,
+                        dstOffset = IntOffset(
+                            (center.x - portraitRadius).toInt(),
+                            (center.y - portraitRadius).toInt()
+                        ),
+                        dstSize = IntSize(
+                            (portraitRadius * 2f).toInt(),
+                            (portraitRadius * 2f).toInt()
+                        ),
+                        alpha = 0.82f
+                    )
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(Color.Transparent, Color(0xAA071321)),
+                            center = center,
+                            radius = portraitRadius * 1.2f
+                        ),
+                        radius = portraitRadius,
+                        center = center
+                    )
+                }
+                drawCircle(
+                    color = accent.copy(alpha = 0.82f),
+                    radius = portraitRadius,
+                    center = center,
+                    style = Stroke(width = 2.dp.toPx())
+                )
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.36f),
+                    radius = portraitRadius * 0.93f,
+                    center = center,
+                    style = Stroke(width = 0.8.dp.toPx())
+                )
             }
 
             // Bright central signal nucleus and concentric signal waves.
