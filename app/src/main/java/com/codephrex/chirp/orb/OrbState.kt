@@ -9,7 +9,12 @@ enum class OrbState(
     val color: Color
 ) {
     IDLE("Ready", "CHIRP is ready", "Your conversations are one tap away.", Color(0xFF45D8F2)),
-    CONNECTING("Connecting", "Connecting to CHIRP", "Establishing a connection…", Color(0xFF258CFF)),
+    CONNECTING("Connecting", "Connecting to CHIRP", "Establishing a secure connection…", Color(0xFF258CFF)),
+    AUTHENTICATING("Authenticating", "Verifying your CHIRP session", "Confirming your identity and access…", Color(0xFF8B9DFF)),
+    ESTABLISHING("Establishing", "Preparing the communication session", "Negotiating the session and media path…", Color(0xFF43B8F5)),
+    CONNECTED("Connected", "Connection established", "You're securely connected.", Color(0xFF55E6B2)),
+    COMPLETED("Complete", "Connection sequence completed", "You're all set. CHIRP is connected.", Color(0xFF71F0BE)),
+    DISCONNECTED("Disconnected", "The communication session has ended", "You're no longer connected.", Color(0xFF8994A7)),
     LISTENING("Listening", "Listening to the active session", "You're connected and listening.", Color(0xFF45D8F2)),
     RECEIVING("Receiving", "Someone is speaking", "Incoming voice activity.", Color(0xFF79E8FF)),
     REQUESTING_FLOOR("Requesting", "Requesting permission to speak", "Waiting for the talk floor…", Color(0xFFFFC76A)),
