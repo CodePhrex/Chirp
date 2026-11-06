@@ -113,10 +113,23 @@ Block/report flows; member removal and access restriction; rate limits; publishe
 ## Information architecture
 Six primary destinations: Home, Contacts, Recent Chirps, Channels, Parties and Profile. Home provides active communication, the CHIRP Orb, prominent PTT, a compact recent-activity preview and a Signature Chirp entry point. Communication screens prioritize the talk control, speaker identity, connection quality and a clear leave action.
 
-## Design system
-Premium dark-first visual system with restrained electric-blue/cyan accents, readable typography, consistent spacing, rounded surfaces and high-contrast states.
+## Brand identity and visual system
+CHIRP must have a coherent, ownable identity across the Android app, website, store listing, notifications, social presence and promotional materials. Commission/design one official vector logo system: a distinctive geometric symbol inspired by sound, signal/frequency and a subtle bird-like gesture, paired with a custom or carefully selected CHIRP wordmark. This is a creative direction, not approval of a final logo. Do not use generic walkie-talkie clip art or imitate another brand.
 
-Suggested tokens:
+Deliver official master logo, horizontal and stacked lockups, symbol-only app icon, monochrome/light/dark variants, minimum-size and clear-space rules, approved backgrounds, SVG source and raster exports. The symbol must remain recognizable at launcher and notification sizes. Keep the CHIRP Orb as a related product signature, not a replacement for the logo. Maintain a documented brand asset source of truth.
+
+The Android app uses a branded design system: consistent navigation, component library, iconography, typography, spacing, motion, surfaces, empty/loading/error states and communication-state language. Preserve the approved premium Orb direction and integrate it with the rest of the interface rather than making unrelated screens look like separate apps.
+
+### Animated launch experience
+Provide a branded animated splash/launch experience using the official symbol and wordmark, a short signal/soundwave reveal and a restrained orb-inspired motion accent. It must be brief, polished, skippable/finish promptly, respect Android's system splash-screen requirements, reduced-motion preferences and lifecycle behavior, and never delay access to the app or active incoming communication. Do not play audio automatically on launch. Avoid long blocking animations and do not use a splash screen as a substitute for a real loading state.
+
+### Themes and color customization
+Ship a carefully art-directed default CHIRP theme plus a curated set of named color themes. Users may select an accent palette and appearance (dark/light/system where supported); premium subscribers may unlock additional curated palettes and profile accent treatments. Themes must preserve semantic colors, contrast, transmission-state clarity and consistent component behavior. Do not let user-selected colors obscure busy/transmitting/error states. Persist preferences per account and sync them across devices when signed in.
+
+### Typography and font library
+Provide a curated, searchable font library for supported UI personalization surfaces such as profile display name, personal profile styling and channel/party artwork—not arbitrary replacement of system UI text where it harms readability or accessibility. Include a reliable default font stack, font previews, weights/styles, size controls within safe bounds and a clear reset option. Use only fonts with documented redistribution/embedding licenses; record font family, version, source and license in the repository. Support system font scaling, readable fallbacks, script coverage and TalkBack. Premium users may unlock additional approved font collections and profile treatments.
+
+Suggested base palette:
 - Midnight: #0B1220
 - Surface: #111827
 - Electric blue: #258CFF
@@ -125,6 +138,35 @@ Suggested tokens:
 - Muted text: #8994A7
 
 Color must not be the only transmission-state signal. Pair it with text, icons and accessibility semantics. Respect system font scaling and reduced motion.
+
+## Subscription experience and premium entitlements
+Subscriptions must provide understandable, enforceable benefits while preserving a useful free tier and fair access. All entitlements are defined and enforced by the backend; the client may display them but cannot grant them. Keep entitlement checks consistent across Android UI, API, channel/party creation, discovery and profile customization. Provide restore purchases, billing state, cancellation/expiry handling and transparent limits before users create content.
+
+Proposed tier structure (capacity values and prices remain to be validated before launch):
+
+| Benefit | Free | CHIRP Plus | CHIRP Pro |
+|---|---|---|---|
+| Direct PTT and basic contacts | Included | Included | Included |
+| Public channel participation | Included | Included | Included |
+| Party room capacity | Standard cap | Larger cap | Highest cap |
+| Private party/channel tools | Basic | Expanded | Advanced administration |
+| Home-screen exposure | Standard discovery | Eligible featured placement | Priority featured placement |
+| Theme colors | Core palette | Expanded curated themes | Full premium theme collection |
+| Font library | Core fonts | Expanded fonts | Full premium font collection |
+| Profile customization | Basic | Additional accents/styles | Advanced profile styling |
+| Chirp Code perks | One permanent personal number | Optional eligible code perks | Additional premium code options, subject to inventory |
+
+Do not finalize numerical room limits, prices, placement frequency or code allowances until infrastructure cost, abuse risk, demand and store economics are modeled. Publish exact limits in-app before purchase. Larger rooms must be load-tested and moderated; subscription tier must not bypass channel owner permissions, blocking, safety rules or per-room caps.
+
+### Featured exposure and discovery integrity
+Premium home-screen exposure may include eligible public channels, parties or creator profiles in a clearly identified Featured area. Rank using relevance, quality, freshness, safety and user preferences; apply frequency caps and opt-out controls. If payment influences placement, label it clearly as promoted/featured. Never imply an item is organically popular when it is paid placement. Private channels/parties must never become visible through premium promotion. Users cannot purchase immunity from moderation or guaranteed audience/engagement.
+
+### Subscription pricing
+Current proposed prices are hypotheses only:
+- Free: core communication, one permanent personal Chirp Number, basic profile and standard room capacity.
+- CHIRP Plus: proposed $4.99/month or $49.99/year.
+- CHIRP Pro: proposed $9.99/month or $99.99/year.
+Validate pricing and included quotas before launch. Google Play Billing is the initial Android purchase channel. Backend entitlements must reflect verified purchase state, renewals, cancellations, refunds, grace periods and expiration. Never trust a client-supplied premium flag.
 
 ## Subscription model
 Proposed prices are hypotheses, not final pricing:
