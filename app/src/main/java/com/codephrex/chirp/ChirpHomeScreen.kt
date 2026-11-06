@@ -58,6 +58,7 @@ fun ChirpHomeScreen() {
     var promptExpanded by remember { mutableStateOf(false) }
     val profilePrefs = remember { context.getSharedPreferences("chirp_profile", android.content.Context.MODE_PRIVATE) }
     var showProfile by remember { mutableStateOf(false) }
+    var activeUserBarDestination by remember { mutableStateOf<String?>(null) }
     var nationality by remember {
         mutableStateOf(profilePrefs.getString("nationality_code", null)?.let { code ->
             chirpCountries.firstOrNull { it.code == code }
@@ -70,6 +71,14 @@ fun ChirpHomeScreen() {
     }
     var showNationality by remember { mutableStateOf(profilePrefs.getBoolean("show_nationality", true)) }
     var showHomeCountry by remember { mutableStateOf(profilePrefs.getBoolean("show_home_country", true)) }
+
+    if (activeUserBarDestination != null) {
+        ChirpUserBarDestinationScreen(
+            destination = activeUserBarDestination!!,
+            onBack = { activeUserBarDestination = null }
+        )
+        return
+    }
 
     if (showProfile) {
         Column(
@@ -136,33 +145,14 @@ fun ChirpHomeScreen() {
                     letterSpacing = 2.sp
                 )
             }
-            Column(horizontalAlignment = Alignment.End) {
-                Row(
-                    modifier = Modifier.clickable { showProfile = true }.padding(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
-                ) {
-                    Text("●", color = Color(0xFF65DDF2), fontSize = 17.sp)
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text("MY PROFILE", color = Color(0xFFF5F7FA), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Text(
-                            listOfNotNull(
-                                nationality?.takeIf { showNationality }?.flag,
-                                homeCountry?.takeIf { showHomeCountry }?.flag
-                            ).joinToString("  ").ifBlank { "Set your flags" },
-                            color = Color(0xFF65DDF2),
-                            fontSize = 14.sp
-                        )
-                    }
+            ChirpUserBarMenu(
+                nationalityFlag = nationality?.takeIf { showNationality }?.flag,
+                homeCountryFlag = homeCountry?.takeIf { showHomeCountry }?.flag,
+                onDestination = { destination ->
+                    if (destination == "Profile") showProfile = true
+                    else activeUserBarDestination = destination
                 }
-                Text(
-                    "EDIT PROFILE",
-                    modifier = Modifier.clickable { showProfile = true }.padding(4.dp),
-                    color = Color(0xFF8294AD),
-                    fontSize = 8.sp,
-                    letterSpacing = 1.sp
-                )
-            }
+            )
         }
 
         Spacer(Modifier.height(34.dp))
