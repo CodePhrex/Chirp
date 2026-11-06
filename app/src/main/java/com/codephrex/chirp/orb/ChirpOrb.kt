@@ -55,7 +55,7 @@ fun ChirpOrb(
     receiveLevel: Float = 0f,
     style: OrbStyle = OrbStyle.LIQUID_DROP
 ) {
-    val transition = rememberInfiniteTransition(label = "chirp-liquid-motion")
+    val transition = rememberInfiniteTransition(label = "chirp-signature-orb-motion")
     val breath by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -125,13 +125,13 @@ fun ChirpOrb(
         Canvas(Modifier.size(diameter)) {
             val cx = size.width * 0.5f
             val cy = size.height * 0.5f
-            val r = minOf(size.width, size.height) * 0.365f
+            val r = minOf(size.width, size.height) * 0.425f
             val exchange = (transmit - receive).coerceIn(-1f, 1f)
             val pressure = (transmit + receive).coerceIn(0f, 1f)
             val lean = (exchange * 0.105f + connect * 0.018f) * motion
             val pulse = 1f + (phase - 0.5f) * 0.018f * motion
 
-            // Deep atmospheric halo: luminous energy remains close to the body.
+            // CHIRP signature droplet: larger, brighter and unmistakable at home-screen scale.\n            // The liquid body remains the primary focal point in every state.\n            // Deep atmospheric halo: luminous energy remains close to the body.
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
@@ -304,7 +304,7 @@ fun ChirpOrb(
                 moveTo(cx - r * 0.64f, cy - r * 0.26f)
                 cubicTo(cx - r * 0.52f, cy - r * 0.88f, cx + r * 0.04f, cy - r * 0.98f, cx + r * 0.43f, cy - r * 0.73f)
             }
-            drawPath(highlight, Color.White.copy(alpha = 0.82f), style = Stroke(width = 3.4.dp.toPx()))
+            drawPath(highlight, Color.White.copy(alpha = 0.94f), style = Stroke(width = 4.2.dp.toPx()))
             val reflection = Path().apply {
                 moveTo(cx - r * 0.83f, cy + r * 0.10f)
                 cubicTo(cx - r * 0.88f, cy - r * 0.30f, cx - r * 0.72f, cy - r * 0.55f, cx - r * 0.48f, cy - r * 0.68f)
