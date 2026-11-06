@@ -358,3 +358,12 @@ The Home surface includes a horizontally browsable contact-photo strip. Each sav
 The Android prototype supports locally saved contact entries, photo selection through the system Photo Picker, selecting an Orb focus, replacing/clearing a selected contact photo and removing a contact. Images are decoded with downsampling to reduce memory pressure. Contact metadata and photo URI references are stored locally for this prototype only.
 
 Production requirements remain: authenticated contact discovery and requests, stable server identities, server-authorized profile-photo access, profile visibility/block/deletion enforcement, account-bound photo storage and synchronization, offline/loading/error states, and a real-time caller/group participant focus source. A locally saved entry is not yet a verified CHIRP account contact.
+
+
+### Connection-stage animation and account authentication implementation
+
+The Home Orb now has explicit visual stages for Connecting, Authenticating, Establishing, Connected, Complete and Disconnected. A luminous progress arc advances with stage changes and a short completion halo marks the completion stage. The Home includes a labeled preview sequence for visual review only. Production session/auth events—not elapsed timers—must drive these states.
+
+The repository now includes an initial TypeScript/Fastify authentication API foundation with email/password registration and login, Argon2id password hashing, server-side Google ID-token verification, Facebook access-token validation, Telegram OIDC ID-token validation, stable provider-subject mapping, permanent CHIRP Number assignment, short-lived access tokens, rotating refresh tokens and session revocation. Android now has an email/password registration/login screen and encrypted local session storage backed by Android Keystore.
+
+**Provider readiness is incomplete:** Google Credential Manager, Facebook Android SDK token acquisition and Telegram OIDC browser/native handoff are not yet wired into the Android buttons. Provider client IDs/secrets and a deployed HTTPS API endpoint are required. Email verification, password recovery, explicit provider link/unlink, device management and account deletion are also outstanding. Do not describe the authentication system as production-ready until these flows and security tests are complete.
