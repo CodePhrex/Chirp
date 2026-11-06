@@ -97,6 +97,7 @@ async function createAccount(
       );
       return result.rows[0];
     } catch (error: any) {
+      if (error?.code === "23505" && error?.constraint === "users_email_lower_unique") throw error;
       if (error?.code === "23505" && attempt < 3) continue;
       throw error;
     }
