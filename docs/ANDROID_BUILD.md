@@ -47,9 +47,26 @@ The artifact is a development build and is not a signed production release.
 
 ## Orb preview controls
 
-The home screen lets you select preview states: Ready, Connecting, Listening, Receiving, Requesting, Transmitting Demo, Busy, New Activity, Connection Issue and Private Party.
+The Home screen includes a connection-sequence preview: Connecting → Authenticating → Establishing → Connected → Complete. It animates a state-driven progress arc and a completion halo, then settles into Connected. This is a visual preview only and does not start a network session. Additional state chips remain available for Ready, Listening, Receiving, Requesting, Transmitting Demo, Busy, New Activity, Connection Issue, Disconnected and Private Party.
 
-The reduced-motion switch freezes decorative orb movement. The orb exposes a content description and state description through Compose accessibility semantics. Validate announcements and focus order on a physical device with TalkBack enabled.
+A low-contrast CHIRP wordmark watermark sits behind the Orb. It is a temporary typographic treatment, not the final approved logo artwork. The reduced-motion switch freezes decorative and connection-transition motion. Validate announcements and focus order on a physical device with TalkBack enabled.
+
+## Authentication API
+
+A first server foundation lives under `server/`. It supports email/password registration and login plus server-side token validation endpoints for Google, Facebook and Telegram. The Android account screen is available from **My CHIRP → Sign in / Sign out**. Email/password calls the API when configured; session tokens are encrypted using Android Keystore-backed AES-GCM storage.
+
+For local Gradle builds, add these non-secret properties to `~/.gradle/gradle.properties`:
+
+```properties
+CHIRP_API_BASE_URL=https://api.your-chirp-domain.example
+CHIRP_GOOGLE_SERVER_CLIENT_ID=your-google-web-client-id
+CHIRP_FACEBOOK_APP_ID=your-meta-app-id
+CHIRP_TELEGRAM_CLIENT_ID=your-telegram-login-client-id
+```
+
+Deploy the API and PostgreSQL using `server/README.md`, apply `server/migrations/001_auth.sql`, and configure the server-side secrets from `server/.env.example`. Never place provider client secrets or JWT signing secrets in the Android app or repository.
+
+The Android provider-token acquisition flows for Google Credential Manager, Facebook Login SDK and Telegram OIDC are not yet complete. Provider buttons intentionally disclose that setup is still required; they do not simulate authentication. Email verification, password reset and explicit provider linking/unlinking are also outstanding.
 
 ## Next implementation work
 
