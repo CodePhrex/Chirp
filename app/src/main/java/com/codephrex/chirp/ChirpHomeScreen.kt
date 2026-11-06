@@ -114,7 +114,14 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
         val array = JSONArray(profilePrefs.getString("saved_contacts", "[]") ?: "[]")
         List(array.length()) { index ->
             val item = array.getJSONObject(index)
-            ChirpContact(\n                id = item.getString("id"),\n                name = item.getString("name"),\n                photoUri = item.optString("photoUri").takeIf { it.isNotBlank() },\n                orbColor = item.optLong("orbColor", 0xFF45D8F2L),\n                orbSizeDp = item.optDouble("orbSizeDp", 236.0).toFloat(),\n                wallpaperUri = item.optString("wallpaperUri").takeIf { it.isNotBlank() }\n            )
+            ChirpContact(
+                id = item.getString("id"),
+                name = item.getString("name"),
+                photoUri = item.optString("photoUri").takeIf { it.isNotBlank() },
+                orbColor = item.optLong("orbColor", 0xFF45D8F2L),
+                orbSizeDp = item.optDouble("orbSizeDp", 236.0).toFloat(),
+                wallpaperUri = item.optString("wallpaperUri").takeIf { it.isNotBlank() }
+            )
         }
     }.getOrDefault(emptyList())
     var contacts by remember { mutableStateOf(readContacts()) }
