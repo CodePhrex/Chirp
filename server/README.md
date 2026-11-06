@@ -30,7 +30,8 @@ Never commit `.env`, OAuth client secrets, signing secrets or service credential
 - `POST /v1/auth/login`
 - `POST /v1/auth/google` — verified Google ID token
 - `POST /v1/auth/facebook` — Facebook user access token, verified server-side
-- `POST /v1/auth/telegram` — Telegram OIDC ID token, verified server-side
+- `POST /v1/auth/telegram/exchange` — Telegram Authorization Code + PKCE exchange and ID-token verification
+- `POST /v1/auth/telegram` — direct Telegram OIDC ID-token validation
 - `POST /v1/auth/refresh` — refresh-token rotation
 - `POST /v1/auth/logout` — revoke refresh session
 
