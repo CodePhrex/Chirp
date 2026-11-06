@@ -95,6 +95,36 @@ See [ORB_EXPERIENCE.md](ORB_EXPERIENCE.md) for detailed state, motion, accessibi
 ### Channels
 Public channels are discoverable and joinable under published policies. Private channels are hidden from public discovery and require invitation or authorization. Channel configuration includes name, description, category, owner, moderators, membership policy, participant limit, transmission policy, notification preferences and security mode.
 
+### Inline Chirp Code links in feed and chat
+
+When a member includes a valid channel Chirp Code in a feed post or chat message, CHIRP automatically recognizes and renders the code as a styled, interactive channel reference rather than leaving it as plain text. The same parser and renderer must be reused across feed posts, direct messages, group messages and channel chat.
+
+**Rendering and interaction**
+- Detect only complete, syntactically valid channel-code tokens using the canonical, versioned Chirp Code format. Do not turn arbitrary words, personal Chirp Numbers or malformed strings into channel links.
+- Render recognized channel codes as a branded inline chip or compact rich preview with a channel/link icon, resolved channel name and a clear tap affordance. Preserve surrounding message text, punctuation, line wrapping and accessibility reading order.
+- Where message context and permissions allow, enrich the inline code with a compact preview (channel name, public/private indicator and availability). Do not reveal private channel metadata to unauthorized viewers.
+- Tapping opens a channel preview/details surface. Show the channel identity, description and relevant access requirements before presenting the appropriate action: Join Channel for joinable public channels, Request Access or Enter Invitation for protected channels, or Open Channel for existing members.
+- Joining is always an explicit user action. Resolving or tapping a code must never silently join a channel, start listening, open the microphone or begin transmitting.
+- After successful server-authorized joining, navigate into the channel and update the selected communication destination. The user must separately initiate PTT.
+- Invalid, deleted, unavailable, blocked, restricted and private-to-viewer codes receive safe fallback rendering and messaging. Do not expose whether a private channel exists when policy requires an indistinguishable response.
+- Keep the original code text copyable and selectable. Support long-press copy/share where appropriate; shared codes must respect channel invitation and visibility policy.
+
+**Server and security contract**
+- The client parses candidate tokens locally for presentation, but the server is authoritative for normalization, code resolution, channel state, visibility, membership, invitation policy and join authorization.
+- A Chirp Code is an address, not a bearer credential or membership token. Possession of a code never bypasses channel policy, blocking, moderation, subscription limits or owner approval.
+- Resolve and authorize at tap/preview/join time; do not trust stale previews or cached membership. Rate-limit lookup and join attempts and apply anti-enumeration controls.
+- Treat message text as untrusted input. Escape/render text safely, prevent arbitrary URL or deep-link execution, and only create app-internal channel actions from validated server-resolved destinations.
+- If a message contains multiple valid codes, render each independently without duplicating previews or triggering automatic network joins.
+
+**Acceptance criteria**
+1. A valid channel Chirp Code posted in feed or chat is automatically styled and accessible as a tappable channel reference.
+2. The same code-rendering component and normalization rules are used in feed, direct chat, group chat and channel chat.
+3. Tapping opens a preview; joining requires a separate explicit action and server authorization.
+4. Private-channel details are not exposed to unauthorized users; invalid/private/restricted outcomes follow the anti-enumeration policy.
+5. Code lookup never activates microphone capture, listening or PTT.
+6. Message text remains readable, copyable and safe when codes are adjacent to punctuation, repeated or malformed.
+7. Unit/UI tests cover token parsing, multiple codes, punctuation, case/normalization, accessibility, unavailable codes, authorization failures and offline behavior.
+
 ### Private parties
 Create temporary or persistent invitation-only groups; invite by in-app contact, one-time link or code; revoke invitations; remove members; transfer ownership; assign moderators; lock membership; close/archive parties; display participants and active speaker.
 
