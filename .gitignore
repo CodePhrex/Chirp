@@ -12,3 +12,8 @@ local.properties
 .env
 .env.*
 !.env.example
+
+# Node authentication API
+server/node_modules/
+server/dist/
+server/coverage/
