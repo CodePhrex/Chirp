@@ -3,6 +3,7 @@ package com.codephrex.chirp
 import android.os.Bundle
 import android.content.Intent
 import com.codephrex.chirp.auth.ChirpFacebookLoginBridge
+import com.codephrex.chirp.auth.ChirpTelegramLoginBridge
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +29,13 @@ class MainActivity : ComponentActivity() {
                 ChirpHomeScreen()
             }
         }
+        ChirpTelegramLoginBridge.handleIntent(this, intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        ChirpTelegramLoginBridge.handleIntent(this, intent)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
