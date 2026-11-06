@@ -1,6 +1,6 @@
 package com.codephrex.chirp.auth
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import com.facebook.CallbackManager
 import com.facebook.FacebookSdk
 import com.facebook.FacebookCallback
@@ -13,7 +13,7 @@ object ChirpFacebookLoginBridge {
 
     @Suppress("DEPRECATION")
     fun start(
-        activity: Activity,
+        activity: ComponentActivity,
         onToken: (String) -> Unit,
         onError: (String) -> Unit
     ) {
