@@ -1,0 +1,212 @@
+package com.codephrex.chirp
+
+import android.provider.Settings
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.codephrex.chirp.orb.ChirpOrb
+import com.codephrex.chirp.orb.OrbState
+
+@Composable
+fun ChirpHomeScreen() {
+    val context = LocalContext.current
+    val systemAnimationsOff = remember {
+        runCatching {
+            Settings.Global.getFloat(
+                context.contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f
+            ) == 0f
+        }.getOrDefault(false)
+    }
+    var reduceMotion by remember { mutableStateOf(systemAnimationsOff) }
+    var selectedState by remember { mutableStateOf(OrbState.IDLE) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF0B1526), Color(0xFF080E19), Color(0xFF060B13))
+                )
+            )
+            .padding(horizontal = 22.dp, vertical = 18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column {
+                Text(
+                    "CHIRP",
+                    color = Color(0xFFF5F7FA),
+                    fontSize = 25.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 3.sp
+                )
+                Text(
+                    "INSTANTLY CONNECTED",
+                    color = Color(0xFF8294AD),
+                    fontSize = 9.sp,
+                    letterSpacing = 2.sp
+                )
+            }
+            Surface(
+                color = Color(0xFF10263A),
+                shape = RoundedCornerShape(50)
+            ) {
+                Text(
+                    "ORBITAL UI PREVIEW",
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    color = Color(0xFF65DDF2),
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp
+                )
+            }
+        }
+
+        Spacer(Modifier.height(34.dp))
+
+        Text(
+            "Your voice.
+Your circle.",
+            color = Color(0xFFF5F7FA),
+            fontSize = 31.sp,
+            lineHeight = 37.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Communication, at a glance.",
+            color = Color(0xFF94A3B8),
+            fontSize = 14.sp
+        )
+
+        Spacer(Modifier.height(22.dp))
+        ChirpOrb(
+            state = selectedState,
+            modifier = Modifier,
+            reduceMotion = reduceMotion,
+            diameter = 236.dp
+        )
+
+        Text(
+            selectedState.title,
+            color = selectedState.color,
+            fontSize = 21.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            selectedState.prompt,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp),
+            color = Color(0xFFB4C0D0),
+            fontSize = 13.sp,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(Modifier.height(24.dp))
+        Text(
+            "PREVIEW COMMUNICATION STATES",
+            modifier = Modifier.fillMaxWidth(),
+            color = Color(0xFF71839C),
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.4.sp
+        )
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OrbState.demoStates.forEach { state ->
+                AssistChip(
+                    onClick = { selectedState = state },
+                    label = { Text(state.title.replace(" · Demo", "")) },
+                    colors = AssistChipDefaults.assistChipColors(
+                        containerColor = if (selectedState == state) Color(0xFF173A54) else Color(0xFF111B2B),
+                        labelColor = if (selectedState == state) Color(0xFF65DDF2) else Color(0xFFD4DCE7)
+                    )
+                )
+            }
+        }
+
+        Spacer(Modifier.height(18.dp))
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = Color(0xFF101A29),
+            shape = RoundedCornerShape(18.dp)
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Text(
+                    "Motion & accessibility",
+                    color = Color(0xFFF5F7FA),
+                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleSmall
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Reduce orb motion", color = Color(0xFFE0E7F0), fontSize = 13.sp)
+                        Text(
+                            "Use a calmer, static visual treatment.",
+                            color = Color(0xFF8294AD),
+                            fontSize = 11.sp
+                        )
+                    }
+                    Switch(checked = reduceMotion, onCheckedChange = { reduceMotion = it })
+                }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+        Text(
+            "Visual prototype only · No microphone or live audio is active",
+            modifier = Modifier.fillMaxWidth(),
+            color = Color(0xFF74849A),
+            fontSize = 10.sp,
+            textAlign = TextAlign.Center
+        )
+    }
+}
