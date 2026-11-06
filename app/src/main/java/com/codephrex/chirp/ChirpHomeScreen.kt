@@ -233,6 +233,19 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                     onClearPhoto = { id ->
                         persistContacts(contacts.map { contact -> if (contact.id == id) contact.copy(photoUri = null) else contact })
                     },
+                    onOrbColorChange = { id, color ->
+                        persistContacts(contacts.map { contact -> if (contact.id == id) contact.copy(orbColor = color) else contact })
+                    },
+                    onOrbSizeChange = { id, size ->
+                        persistContacts(contacts.map { contact -> if (contact.id == id) contact.copy(orbSizeDp = size) else contact })
+                    },
+                    onChangeWallpaper = { id ->
+                        editingWallpaperContactId = id
+                        wallpaperPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    },
+                    onClearWallpaper = { id ->
+                        persistContacts(contacts.map { contact -> if (contact.id == id) contact.copy(wallpaperUri = null) else contact })
+                    },
                     onSelectForOrb = { id ->
                         selectedContactId = id
                         profilePrefs.edit().putString("selected_contact_id", id).apply()
@@ -351,7 +364,8 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
 
         Spacer(Modifier.height(34.dp))
         Text(
-            "Your voice.\\nYour circle.",
+            "Your voice.
+Your circle.",
             color = Color(0xFFF5F7FA),
             fontSize = 31.sp,
             lineHeight = 37.sp,
