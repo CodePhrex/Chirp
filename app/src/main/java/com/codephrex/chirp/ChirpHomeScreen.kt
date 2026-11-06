@@ -114,7 +114,7 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
         val array = JSONArray(profilePrefs.getString("saved_contacts", "[]") ?: "[]")
         List(array.length()) { index ->
             val item = array.getJSONObject(index)
-            ChirpContact(item.getString("id"), item.getString("name"), item.optString("photoUri").takeIf { it.isNotBlank() })
+            ChirpContact(\n                id = item.getString("id"),\n                name = item.getString("name"),\n                photoUri = item.optString("photoUri").takeIf { it.isNotBlank() },\n                orbColor = item.optLong("orbColor", 0xFF45D8F2L),\n                orbSizeDp = item.optDouble("orbSizeDp", 236.0).toFloat(),\n                wallpaperUri = item.optString("wallpaperUri").takeIf { it.isNotBlank() }\n            )
         }
     }.getOrDefault(emptyList())
     var contacts by remember { mutableStateOf(readContacts()) }
@@ -122,10 +122,11 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
     val selectedContact = contacts.firstOrNull { it.id == selectedContactId }
     var draftPhotoUri by remember { mutableStateOf<String?>(null) }
     var editingPhotoContactId by remember { mutableStateOf<String?>(null) }
+    var editingWallpaperContactId by remember { mutableStateOf<String?>(null) }
     fun persistContacts(updated: List<ChirpContact>) {
         val array = JSONArray()
         updated.forEach { contact ->
-            array.put(JSONObject().put("id", contact.id).put("name", contact.name).put("photoUri", contact.photoUri ?: ""))
+            array.put(JSONObject().put("id", contact.id).put("name", contact.name).put("photoUri", contact.photoUri ?: "").put("orbColor", contact.orbColor).put("orbSizeDp", contact.orbSizeDp.toDouble()).put("wallpaperUri", contact.wallpaperUri ?: ""))
         }
         profilePrefs.edit().putString("saved_contacts", array.toString()).apply()
         contacts = updated
@@ -148,6 +149,23 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                 draftPhotoUri = chosenUri
             }
         }
+    }
+
+    val wallpaperPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val targetId = editingWallpaperContactId
+            if (targetId != null) {
+                persistContacts(contacts.map { contact ->
+                    if (contact.id == targetId) contact.copy(wallpaperUri = uri.toString()) else contact
+                })
+            }
+        }
+        editingWallpaperContactId = null
     }
 
     if (activeUserBarDestination == "Sign in / Sign out") {
@@ -378,12 +396,31 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                         }.getOrNull()
                     }
                 }
+                val wallpaperBitmap = remember(focused?.wallpaperUri) {
+                    focused?.wallpaperUri?.let { raw ->
+                        runCatching {
+                            context.contentResolver.openInputStream(Uri.parse(raw))?.use { stream ->
+                                BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                            }
+                        }.getOrNull()
+                    }
+                }
+                if (wallpaperBitmap != null) {
+                    Image(
+                        bitmap = wallpaperBitmap,
+                        contentDescription = "Selected Orb backdrop",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp))
+                    )
+                    Box(Modifier.fillMaxSize().background(Color(0x99030B18), RoundedCornerShape(28.dp)))
+                }
                 ChirpOrb(
                     state = selectedState,
                     reduceMotion = reduceMotion,
-                    diameter = 236.dp,
+                    diameter = (focused?.orbSizeDp ?: 236f).dp,
                     contactPortrait = focusedImage,
                     focusedContactName = focused?.name,
+                    orbColor = Color(focused?.orbColor ?: 0xFF45D8F2L),
                     onClick = { promptExpanded = !promptExpanded }
                 )
             }
