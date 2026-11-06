@@ -1,0 +1,104 @@
+# CHIRP Product Specification
+
+**Version:** 1.0 baseline  
+**Status:** Product direction established; implementation pending  
+**Platform:** Android first | **Business model:** Subscription | **Audience:** Public
+
+## Vision
+CHIRP brings the immediacy of a walkie-talkie to connected devices. A user chooses a person, channel or private party, presses and holds the talk control, speaks, and releases. The experience must be simple for everyday users while meeting the privacy, moderation and reliability needs of a public communication service.
+
+## Goals
+- Reliable, low-latency push-to-talk voice.
+- Direct, group, public-channel and private-channel communication.
+- Easy invitation-only parties.
+- Clear presence, speaker and transmission states.
+- Background receiving within Android lifecycle and foreground-service rules.
+- Bluetooth and wired audio support.
+- Subscription entitlements verified by the backend.
+- Self-hostable backend with a path to managed hosting.
+
+## Initial non-goals
+- Emergency-services or public-safety replacement.
+- Guaranteed operation without internet.
+- Anonymous, unmoderated public voice rooms.
+- Automatic recording or transcription.
+- Full iOS, desktop and wearable clients.
+- Custom cryptographic algorithms.
+
+## User roles
+**Member:** manages profile and contacts, joins channels, participates in parties and uses direct PTT.  
+**Channel owner/moderator:** configures access, manages members, applies moderation and sets transmission policies.  
+**Platform administrator:** manages operations, subscriptions, abuse reports, policies and service health with audited, least-privileged access.
+
+## Functional requirements
+
+### Accounts and identity
+Email registration and verification, secure sign-in/out, password recovery, optional identity-provider sign-in, unique username, device/session management and account deletion.
+
+### Contacts and direct communication
+Search users by permitted identifiers; send/accept/decline contact requests; block/report users; start private one-to-one PTT; display presence according to privacy settings; notify recipients of incoming sessions when appropriate.
+
+### Push-to-talk
+- Large press-and-hold control with accessible touch target.
+- Request a server-authorized speaking floor before transmitting.
+- Show requesting, granted, transmitting, busy, denied, reconnecting and receiving states.
+- Optional haptic and audible feedback.
+- Stop capture promptly on release, cancellation, permission loss or session termination.
+- Prevent duplicate or stale transmission ownership.
+- Recover safely after network interruption.
+
+### Channels
+Public channels are discoverable and joinable under published policies. Private channels are hidden from public discovery and require invitation or authorization. Channel configuration includes name, description, category, owner, moderators, membership policy, participant limit, transmission policy, notification preferences and security mode.
+
+### Private parties
+Create temporary or persistent invitation-only groups; invite by in-app contact, one-time link or code; revoke invitations; remove members; transfer ownership; assign moderators; lock membership; close/archive parties; display participants and active speaker.
+
+### Presence and notifications
+Presence states include online, offline, away, busy and do-not-disturb. Live transmitting/receiving indicators are session-scoped. Push notifications are for signaling and invitations, not voice transport.
+
+### Messaging
+Text messaging may accompany direct sessions, channels and parties. Voice remains primary. Retention, deletion and reporting policies must be documented before public launch.
+
+### Audio and devices
+Microphone permission, audio focus, speaker/earpiece/wired/Bluetooth routing, echo cancellation, noise suppression where supported, clear mute/audio-route status and safe handling of route changes.
+
+### Moderation and safety
+Block/report flows; member removal and access restriction; rate limits; published channel rules; abuse response process. No automatic recording by default. Recording requires explicit consent, visible indicators, retention controls and legal review.
+
+## Information architecture
+Five primary destinations: Home, Contacts, Channels, Parties and Profile. Home provides active communication, prominent PTT, recent activity and connection status. Communication screens prioritize the talk control, speaker identity, connection quality and a clear leave action.
+
+## Design system
+Premium dark-first visual system with restrained electric-blue/cyan accents, readable typography, consistent spacing, rounded surfaces and high-contrast states.
+
+Suggested tokens:
+- Midnight: #0B1220
+- Surface: #111827
+- Electric blue: #258CFF
+- Cyan: #45D8F2
+- Primary text: #F5F7FA
+- Muted text: #8994A7
+
+Color must not be the only transmission-state signal. Pair it with text, icons and accessibility semantics. Respect system font scaling and reduced motion.
+
+## Subscription model
+Proposed prices are hypotheses, not final pricing:
+- **Free:** account, direct PTT, public-channel participation, basic contacts and limited party creation.
+- **Chirp Plus:** proposed $4.99/month or $49.99/year; expanded private channels/parties and customization.
+- **Chirp Pro:** proposed $9.99/month or $99.99/year; higher capacity and advanced channel/administration features.
+
+Google Play Billing is the initial Android purchase channel. Backend entitlements must reflect verified purchase state, renewals, cancellations, refunds, grace periods and expiration. Never trust a client-supplied premium flag.
+
+## Non-functional targets
+Initial targets to validate: PTT grant acknowledgment under 300 ms p95 on healthy supported networks; end-to-end audio latency target under 500 ms p95; safe reconnect after temporary network loss; server-side authorization for protected actions; no microphone capture outside a user-authorized session; no private media plaintext at relay/backend when E2EE is claimed. These are targets, not guarantees.
+
+## MVP acceptance criteria
+1. Two independent Android devices authenticate and exchange live direct PTT audio.
+2. Speaking floor is server-authoritative and concurrent requests are handled correctly.
+3. Users create/join channels and exchange audio with authorized members.
+4. Private party invitations and membership revocation work.
+5. Unauthorized users cannot subscribe to protected media.
+6. Private media encryption and key lifecycle are implemented and reviewed before any E2EE claim.
+7. Background behavior complies with Android permissions and service requirements.
+8. Purchases are verified by the backend.
+9. Automated tests, release builds and deployment documentation pass.
