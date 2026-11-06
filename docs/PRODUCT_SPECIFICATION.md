@@ -286,3 +286,33 @@ The client submits a normalized code to an authenticated lookup API. The server 
 6. Invalid, unavailable, private and restricted outcomes are safe, understandable and do not enable account enumeration.
 7. Favorites/recent codes support user-controlled deletion and authenticated synchronization.
 8. Orb integration preserves accessibility and the approved visual hierarchy.
+
+
+### Nationality and home-country profile flags
+
+Allow each member to optionally select and display two distinct country flags:
+- **Nationality flag:** the nationality or national identity the member chooses to represent.
+- **Home-country flag:** the country the member considers home.
+
+These are self-declared profile attributes. Do not infer them from GPS, IP address, SIM/carrier, language, payment method, identity-provider claims or account registration location. Do not treat a flag as proof of citizenship, legal residence, immigration status or eligibility.
+
+**Selection and editing**
+- Provide a searchable country selector with official country names, flag artwork and ISO 3166-1 alpha-2 codes. Use a maintained, licensed country/flag dataset and document its source and update process.
+- Store nationality and home country as separate optional fields. Support a not-set state; do not force either selection.
+- Users may edit either value at any time. Do not assume nationality and home country must match.
+- The data model should allow multiple nationality selections in a future-compatible way, while the initial UI may expose one primary nationality flag. Do not silently discard additional nationality data if multi-nationality support is later enabled.
+
+**Display and privacy**
+- Display enabled flags in the profile and a compact flag indicator in the user bar beside the avatar or username, with clear accessible labels such as “Nationality: Canada” and “Home country: Jamaica.”
+- Provide independent visibility controls for nationality and home-country flags, including hide/show options. Respect the same privacy rules in search results, contact lists, channels, broadcasts and other user bars; hidden values must not leak through secondary surfaces or APIs.
+- Never use flags to infer ethnicity, political views or other sensitive attributes, to rank users, or to determine access, moderation, discovery or subscription eligibility.
+- Flags are decorative identity preferences, not verification badges. Do not use official seals or other government insignia as substitutes for country flags.
+- Provide TalkBack descriptions and text labels; do not rely on flag imagery alone because flags may be difficult to distinguish or may render inconsistently.
+
+**Acceptance criteria**
+1. A member can set, change or clear nationality and home-country values independently.
+2. Either value may remain unset, and each has an independent visibility preference.
+3. Profile and user-bar displays show only values the member has chosen to disclose.
+4. Hidden values are omitted from all relevant API responses and secondary UI surfaces.
+5. Country names and ISO codes remain consistent across the selector, profile and user bar.
+6. The feature does not infer or verify citizenship/residence and does not use flags for access or ranking decisions.
