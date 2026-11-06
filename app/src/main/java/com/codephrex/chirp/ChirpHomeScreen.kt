@@ -223,36 +223,21 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
     ) { innerPadding ->
         Box(Modifier.fillMaxSize().padding(innerPadding)) {
             if (selectedTab == "Chirp") {
-                Column(
-                    Modifier.fillMaxSize().background(Color(0xFF080E19)).padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text("CHIRP", color = Color(0xFF65DDF2), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 4.sp)
-                    Spacer(Modifier.height(8.dp))
-                    Text("Voice communication", color = Color(0xFFF5F7FA), fontSize = 18.sp)
-                    Text("Your push-to-talk experience will live here.", color = Color(0xFF94A3B8), fontSize = 13.sp)
-                }
+                ChirpTalkScreen(
+                    selectedChannel = profilePrefs.getString("active_channel", "General") ?: "General",
+                    onOpenChannels = { selectedTab = "Channels" }
+                )
             } else if (selectedTab == "Recent") {
-                Column(
-                    Modifier.fillMaxSize().background(Color(0xFF080E19)).padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text("RECENT", color = Color(0xFF65DDF2), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(8.dp))
-                    Text("Recent calls and voice activity will appear here.", color = Color(0xFF94A3B8), textAlign = TextAlign.Center)
-                }
+                ChirpRecentScreen()
             } else if (selectedTab == "Channels") {
-                Column(
-                    Modifier.fillMaxSize().background(Color(0xFF080E19)).padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text("CHANNELS", color = Color(0xFF65DDF2), fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(8.dp))
-                    Text("Your channels and channel discovery will appear here.", color = Color(0xFF94A3B8), textAlign = TextAlign.Center)
-                }
+                ChirpChannelsScreen(
+                    context = context,
+                    selectedChannel = profilePrefs.getString("active_channel", "General") ?: "General",
+                    onSelectChannel = { channel ->
+                        profilePrefs.edit().putString("active_channel", channel).apply()
+                        selectedTab = "Chirp"
+                    }
+                )
             } else if (selectedTab == "Contacts") {
                 ChirpContactsScreen(
                     contacts = contacts,
