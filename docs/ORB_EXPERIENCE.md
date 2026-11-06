@@ -107,3 +107,12 @@ Keep event-to-state mapping outside the composable. The composable renders state
 - **G1:** Build the visual orb, state model, Home placement, static/demo states, accessibility semantics, reduced-motion handling and UI tests. Demo states must be clearly isolated from production communication events.
 - **G2/G3:** Connect requesting/granted/transmitting/receiving/busy/connecting states to real PTT, WebRTC and channel/party events.
 - **G5:** Connect background notification prompts and supported foreground-service status. Preserve Android system notification behavior when the in-app orb is not visible.
+
+
+## Connection handshake animation extension
+
+The connection lifecycle now has explicit presentation states: CONNECTING, AUTHENTICATING, ESTABLISHING, CONNECTED, COMPLETED and DISCONNECTED. The Orb renders a state-driven progress arc that advances as the connection stage changes. COMPLETED triggers a single expanding green completion halo; CONNECTED remains the stable post-completion state. State text and TalkBack descriptions remain available and reduced-motion suppresses animated progress/completion effects.
+
+The Home screen includes a clearly labeled visual preview sequence. This preview is not a network operation and must never be wired to microphone or session claims. Production state changes must be emitted by the authentication/session/signaling services; never advance stages merely because a timer elapsed. Failure, timeout, cancellation and disconnect must transition to ERROR or DISCONNECTED based on actual operation results.
+
+Acceptance: the stage order is covered by unit tests; every state has a non-color text equivalent; the completion halo only follows a confirmed success event in production; reduced-motion is respected; no visual transition delays disconnect, mute or microphone-stop.
