@@ -7,14 +7,33 @@
 
 The CHIRP Orb is a signature, animated in-app communication display and notification prompter. It communicates the app's current state at a glance, gives users a consistent visual anchor, and provides an accessible route into relevant communication actions. It is not merely a decorative microphone button.
 
-## Visual direction
+## Official visual direction — high-tech liquid droplet
 
-- Dimensional, glass-like orb with a luminous blue/cyan core and restrained outer energy rings.
-- Premium dark-first styling consistent with CHIRP's design tokens.
-- Subtle depth, glow, gradients and fluid motion; avoid excessive particles or visual noise.
-- Keep the orb recognizable and consistent across Home and communication surfaces.
-- Pair every color/animation state with text and/or an icon; color alone must never convey meaning.
+**The official CHIRP Orb direction is now a high-tech, water-droplet-like liquid form.** This supersedes the previous mostly rigid spherical/glass-orb treatment. The approved concept is a luminous, dimensional droplet with a glossy transparent/liquid-glass surface, deep blue/cyan inner energy, realistic refraction and restrained signal lighting. It must feel like intelligent fluid energy—not a cartoon water drop, generic blob, or unrelated redesign.
+
+- **Natural/resting silhouette:** a balanced, smooth, near-spherical liquid droplet with subtle organic tension and a clean luminous contour. This is the Orb's calm home shape.
+- **Transmission deformation:** while voice is actively moving through CHIRP, the liquid body visibly bends, contours, skews, compresses, stretches and ripples. Use controlled asymmetry and elastic surface tension; deformation should feel physically coherent and premium.
+- **Two-way exchange:** receiving and transmitting should create responsive, alternating deformations. Incoming voice energy travels into/through the droplet; outgoing voice energy pushes outward. When both sides exchange rapidly, the Orb may flow continuously between the two responses rather than snapping between presets.
+- **Pulse and surface detail:** use subtle internal light currents, refractive highlights, ripples, traveling wave fronts and occasional tiny liquid particles/splashes only when justified by signal intensity. Avoid visual noise and excessive detached particles.
+- **Recovery:** when transmission/receiving activity ends, the liquid surface eases naturally back into its relaxed resting shape with damped oscillation. It must settle smoothly without a hard reset, abrupt morph or endless wobble.
+- **Identity continuity:** preserve the approved CHIRP palette, dark-first premium styling, recognizable luminous core and signature Orb presence. The droplet deformation is an evolution of the official Orb, not a replacement with a different symbol.
+- Pair every color/animation state with text and/or an icon; color and motion alone must never convey meaning.
 - Scale gracefully across supported phone sizes, font scaling and display settings.
+
+## Liquid motion choreography
+
+Treat the Orb as a continuous fluid body with a stable resting form and state-driven deformation parameters. Do not simply swap among unrelated static shapes.
+
+1. **Idle / relaxed:** slow, low-amplitude breathing; surface is smooth and stable.
+2. **Connecting:** a subtle inward draw or gentle vertical elongation, with a controlled signal ripple indicating a connection attempt.
+3. **Requesting floor:** small contained ripples gather toward the core; no claim of transmission yet.
+4. **Transmitting:** the droplet compresses and stretches in a voice-responsive rhythm; luminous pressure waves travel outward from the core/surface. Amplitude follows safe audio-envelope metadata, not raw audio.
+5. **Receiving:** incoming wave fronts travel inward; the contour flexes and rolls in response to permitted receive-level metadata.
+6. **Back-and-forth exchange:** alternate and blend inward/outward wave energy. The body can lean, skew or form temporary fluid lobes in the direction of the active energy, with smooth interpolation rather than abrupt state cuts.
+7. **Busy / interrupted:** motion is restrained and clearly distinct; settle or hold a low-energy contour rather than implying the local user is transmitting.
+8. **Return to rest:** release deformation progressively using damped spring/easing behavior. The Orb returns to the exact natural relaxed silhouette and its idle breathing state.
+
+Motion must be driven by verified communication/session events and safe audio-level envelopes. It must not invent activity, infer a live transmission from a pressed button, or make the animation a prerequisite for microphone start/stop. Use bounded deformation and frame work so the Orb remains stable on mid-range Android devices.
 
 ## State model
 
@@ -58,6 +77,17 @@ Notification priority, grouping, quiet hours and do-not-disturb behavior must be
 - Avoid continuous expensive particle simulations; prefer lightweight composited layers and bounded animation work.
 - No animation may delay PTT release, mute, leave-session, or microphone-stop behavior.
 - Audio-reactive visuals must consume safe level/envelope metadata only; do not retain or expose raw audio for animation.
+
+## Fluid animation implementation requirements
+
+- Implement deformation as a small set of composited, GPU-friendly layers or a controlled custom shape/path; avoid expensive per-frame bitmap filters, unbounded particle systems or repeated large allocations.
+- Interpolate between deformation targets continuously. Use spring/damped recovery for natural settling, with clamped amplitude and a deterministic resting shape.
+- Drive outgoing and incoming energy from separate event/envelope inputs so the renderer can distinguish transmit from receive and blend rapid turn-taking.
+- Keep the renderer presentation-only. Audio capture, WebRTC, signaling, floor control and authorization remain outside the Orb composable.
+- When audio metadata is unavailable, use restrained state-based motion; never fabricate a detailed waveform or claim audio activity.
+- Reduced-motion mode uses the natural droplet silhouette with minimal or no deformation and static text/icon status.
+- Add screenshot/Compose UI previews for each canonical state plus rapid transmit/receive alternation and recovery-to-rest. Add deterministic motion tests for state transitions and ensure lifecycle/background pause behavior.
+- Keep all existing immediate PTT release, mute, disconnect and leave-session guarantees. Fluid settling may stop immediately when safety-critical controls require it.
 
 ## Accessibility and TalkBack
 
