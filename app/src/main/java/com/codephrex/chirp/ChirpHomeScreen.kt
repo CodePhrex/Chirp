@@ -103,6 +103,7 @@ fun ChirpHomeScreen() {
     val selectedContact = contacts.firstOrNull { it.id == selectedContactId }
     var draftContactName by remember { mutableStateOf("") }
     var draftPhotoUri by remember { mutableStateOf<String?>(null) }
+    var editingPhotoContactId by remember { mutableStateOf<String?>(null) }
     fun persistContacts(updated: List<ContactEntry>) {
         val array = JSONArray()
         updated.forEach { contact ->
@@ -118,7 +119,16 @@ fun ChirpHomeScreen() {
             runCatching {
                 context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            draftPhotoUri = uri.toString()
+            val chosenUri = uri.toString()
+            val editingId = editingPhotoContactId
+            if (editingId != null) {
+                persistContacts(contacts.map { contact ->
+                    if (contact.id == editingId) contact.copy(photoUri = chosenUri) else contact
+                })
+                editingPhotoContactId = null
+            } else {
+                draftPhotoUri = chosenUri
+            }
         }
     }
 
@@ -359,7 +369,22 @@ fun ChirpHomeScreen() {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Orb focus: ${selectedContact.name}", color = Color(0xFFB8EAF4), fontSize = 12.sp)
+                        Column {
+                            Text("Orb focus: ${selectedContact.name}", color = Color(0xFFB8EAF4), fontSize = 12.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                TextButton(onClick = {
+                                    editingPhotoContactId = selectedContact.id
+                                    contactPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                }) { Text("Change photo") }
+                                if (selectedContact.photoUri != null) {
+                                    TextButton(onClick = {
+                                        persistContacts(contacts.map { contact ->
+                                            if (contact.id == selectedContact.id) contact.copy(photoUri = null) else contact
+                                        })
+                                    }) { Text("Clear photo") }
+                                }
+                            }
+                        }
                         TextButton(onClick = {
                             val updated = contacts.filterNot { it.id == selectedContact.id }
                             persistContacts(updated)
