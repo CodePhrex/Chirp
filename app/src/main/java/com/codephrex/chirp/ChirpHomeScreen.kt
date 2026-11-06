@@ -51,6 +51,7 @@ fun ChirpHomeScreen() {
     }
     var reduceMotion by remember { mutableStateOf(systemAnimationsOff) }
     var selectedState by remember { mutableStateOf(OrbState.IDLE) }
+    var promptExpanded by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -116,7 +117,8 @@ fun ChirpHomeScreen() {
         ChirpOrb(
             state = selectedState,
             reduceMotion = reduceMotion,
-            diameter = 236.dp
+            diameter = 236.dp,
+            onClick = { promptExpanded = !promptExpanded }
         )
 
         Text(
@@ -133,6 +135,35 @@ fun ChirpHomeScreen() {
             fontSize = 13.sp,
             textAlign = TextAlign.Center
         )
+
+        if (promptExpanded) {
+            Spacer(Modifier.height(12.dp))
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFF14243A),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(
+                        "CHIRP STATUS PROMPT",
+                        color = Color(0xFF65DDF2),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.2.sp
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(selectedState.description, color = Color(0xFFF5F7FA), fontSize = 14.sp)
+                    Spacer(Modifier.height(4.dp))
+                    Text(selectedState.prompt, color = Color(0xFFB4C0D0), fontSize = 12.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Tap the orb again to collapse this prompt.",
+                        color = Color(0xFF8294AD),
+                        fontSize = 10.sp
+                    )
+                }
+            }
+        }
 
         Spacer(Modifier.height(24.dp))
         Text(
