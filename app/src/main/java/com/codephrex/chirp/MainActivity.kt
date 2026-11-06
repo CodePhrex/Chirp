@@ -1,6 +1,8 @@
 package com.codephrex.chirp
 
 import android.os.Bundle
+import android.content.Intent
+import com.codephrex.chirp.auth.ChirpFacebookLoginBridge
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +28,11 @@ class MainActivity : ComponentActivity() {
                 ChirpHomeScreen()
             }
         }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        ChirpFacebookLoginBridge.onActivityResult(requestCode, resultCode, data)
     }
 }
 
