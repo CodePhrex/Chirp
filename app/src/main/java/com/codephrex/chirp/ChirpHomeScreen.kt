@@ -371,8 +371,7 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
 
         Spacer(Modifier.height(34.dp))
         Text(
-            "Your voice.
-Your circle.",
+            "Your voice.\nYour circle.",
             color = Color(0xFFF5F7FA),
             fontSize = 31.sp,
             lineHeight = 37.sp,
