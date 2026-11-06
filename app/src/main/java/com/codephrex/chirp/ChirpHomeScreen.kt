@@ -390,38 +390,6 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                 targetState = selectedContact,
                 label = "contact-orb-focus"
             ) { focused ->
-                val focusedImage = remember(focused?.photoUri) {
-                    focused?.photoUri?.let { raw ->
-                        runCatching {
-                            val uri = Uri.parse(raw)
-                            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                            val sample = maxOf(1, maxOf(bounds.outWidth, bounds.outHeight) / 768)
-                            val options = BitmapFactory.Options().apply { inSampleSize = sample }
-                            context.contentResolver.openInputStream(uri)?.use { stream ->
-                                BitmapFactory.decodeStream(stream, null, options)?.asImageBitmap()
-                            }
-                        }.getOrNull()
-                    }
-                }
-                val wallpaperBitmap = remember(focused?.wallpaperUri) {
-                    focused?.wallpaperUri?.let { raw ->
-                        runCatching {
-                            context.contentResolver.openInputStream(Uri.parse(raw))?.use { stream ->
-                                BitmapFactory.decodeStream(stream)?.asImageBitmap()
-                            }
-                        }.getOrNull()
-                    }
-                }
-                if (wallpaperBitmap != null) {
-                    Image(
-                        bitmap = wallpaperBitmap,
-                        contentDescription = "Selected Orb backdrop",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp))
-                    )
-                    Box(Modifier.fillMaxSize().background(Color(0x99030B18), RoundedCornerShape(28.dp)))
-                }
                 ChirpOrb(
                     state = selectedState,
                     reduceMotion = reduceMotion,
