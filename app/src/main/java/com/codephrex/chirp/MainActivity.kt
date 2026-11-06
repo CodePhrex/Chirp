@@ -14,11 +14,14 @@ import androidx.compose.ui.graphics.Color
 private val ChirpColors = darkColorScheme(
     primary = Color(0xFF45D8F2),
     secondary = Color(0xFF258CFF),
-    background = Color(0xFF080E19),
-    surface = Color(0xFF111B2B),
+    tertiary = Color(0xFF8BCBFF),
+    background = Color(0xFF050B16),
+    surface = Color(0xFF0D192B),
+    surfaceVariant = Color(0xFF14243A),
     onPrimary = Color(0xFF06111C),
     onBackground = Color(0xFFF5F7FA),
-    onSurface = Color(0xFFF5F7FA)
+    onSurface = Color(0xFFF5F7FA),
+    onSurfaceVariant = Color(0xFFB2C4DA)
 )
 
 class MainActivity : ComponentActivity() {
@@ -29,7 +32,7 @@ class MainActivity : ComponentActivity() {
         } == true
         setContent {
             ChirpTheme {
-                ChirpHomeScreen(openAccountOnStart = isTelegramCallback)
+                ChirpLaunchExperience(openAccountOnStart = isTelegramCallback)
             }
         }
         ChirpTelegramLoginBridge.handleIntent(this, intent)
