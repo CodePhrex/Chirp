@@ -197,3 +197,47 @@ Initial targets to validate: PTT grant acknowledgment under 300 ms p95 on health
 15. Purchases are verified by the backend.
 16. The CHIRP Orb renders all defined states, supports TalkBack and reduced motion, and does not interfere with immediate PTT stop/release.
 17. Automated tests, release builds and deployment documentation pass.
+
+
+## Premium profiles, animated expression and broadcasting (product expansion)
+
+This section extends and, where tier details differ, supersedes earlier profile-customization and subscription-table language above.
+
+### Customized profiles
+CHIRP Plus and CHIRP Pro include expanded profile customization. Plus unlocks a larger curated set of profile layouts, cover/background treatments, accent palettes, approved typography, badges and decorative elements. Pro includes the complete premium design library and advanced composition controls, including richer profile sections and additional visual effects. Profile customization must not obscure identity, Chirp Number, safety controls, block/report actions or accessibility labels. Users can preview changes, reset to a standard layout and control who can view their profile. Profile assets are scanned and constrained for file type, size, animation duration and safety; no executable or remotely hosted arbitrary profile code is allowed.
+
+### Custom animated emojis and reactions
+Plus includes expanded curated CHIRP animated emoji/reaction packs. Pro additionally unlocks creation and customization tools for user-authored animated emoji, subject to supported formats, file-size/frame/duration limits, content moderation, reporting and rights ownership. Users must have permission to upload and distribute submitted artwork. Animated assets must have static/fallback representations, respect reduced-motion settings and avoid flashing patterns that may trigger photosensitive reactions. Emoji animation must never delay PTT controls or obscure communication state. Server-side entitlements govern creation, upload, distribution and pack access.
+
+### Live broadcasting
+CHIRP supports live broadcast sessions in which an authorized broadcaster transmits voice to multiple listeners. Broadcasting is distinct from ordinary multi-speaker parties: the broadcaster has a controlled live microphone floor while listeners receive audio; moderators may grant/revoke speaking privileges according to room policy. Broadcasts can be public, channel-scoped or invitation/permission restricted. The server authorizes broadcaster roles, listener access, concurrency and tier limits. Provide visible live/broadcast indicators, audience counts where appropriate, mute/leave controls, moderator intervention, block/report, abuse response and rate limits. Do not imply a broadcast is private merely because it is unlisted. No recording by default; recording or replay requires a separate explicit consent, disclosure and retention design.
+
+Plus and Pro may receive larger broadcast audience/room quotas and expanded host/moderation tools. Pro may receive the highest validated audience quotas and advanced broadcast controls. Exact limits are launch-time configuration values based on load testing, infrastructure cost and abuse risk—not hard-coded client assumptions. Paid status never bypasses audience consent, channel permissions, safety controls or moderation.
+
+### Regional Chirp Blast
+A Chirp Blast is a user-initiated, short-form voice or text/audio announcement delivered to eligible CHIRP users in a selected approximate region. It is not an emergency alert system, a guaranteed-delivery service or an unrestricted open microphone. The sender must review the destination region and estimated eligible audience before sending. Recipients receive a clearly identified regional-blast notification and can listen, dismiss, mute the sender/category or report it. A blast never opens the recipient microphone or starts a two-way session.
+
+**Automatic region model:** CHIRP may suggest and maintain approximate regions using location permission, coarse location signals, user-selected home/work/interest areas and personal settings. Regions should be practical named zones or server-defined geospatial cells/geofences with configurable boundaries and minimum audience thresholds. Users can choose region size, categories/interests, active hours, quiet hours, travel behavior and whether to participate in regional discovery/blasts. Users can manually select, edit, pause or disable regions. If location permission is denied or unavailable, use manually selected regions or disable automatic region assignment without blocking core CHIRP functionality.
+
+**Privacy requirements:** request location permission only when the feature is explained and needed; prefer coarse location and on-device/geospatial aggregation; never expose a recipient's precise coordinates, live location, home address or individual movement to senders or other users. Do not display a recipient list that reveals who is physically present. Do not use background location unless a separately reviewed, clearly disclosed feature genuinely requires it and platform policy permits it. Define retention limits for location-derived region membership, secure access, deletion and opt-out. Do not infer sensitive attributes or create sensitive-category regions. Region assignment must not be used to track individuals.
+
+**Delivery and abuse controls:** region membership and eligibility are evaluated server-side at send time using privacy-preserving region membership. Apply per-user and per-region rate limits, cooldowns, maximum audience thresholds, anti-spam scoring, block/mute exclusions, sender reputation, moderation/report handling and optional recipient approval settings. Support only bounded message duration and payload size. Prevent repeated blasts, automated harassment and region flooding. Users can disable all regional blasts, limit them to contacts/followed channels, or select categories. Clearly distinguish organic, sponsored and official/service broadcasts; paid placement must be labeled and cannot target sensitive traits or reveal private location data. No emergency/public-safety claims.
+
+**Tier direction:** Free users may receive regional blasts according to their opt-in settings and may have a conservative send allowance if the feature is enabled for the free tier. Plus receives expanded blast allowances, more saved regions and additional audience/format options. Pro receives the highest validated allowances, advanced region/interest controls and eligible broadcast/host tools. Exact caps, audience thresholds and pricing entitlements require capacity, abuse and legal review before launch. Subscription does not buy access to users who opted out or bypass recipient preferences.
+
+### Premium entitlement summary (superseding profile/broadcast rows above)
+- **Free:** basic profile; standard party/broadcast participation limits; regional blast reception only when opted in; no advanced profile editor or custom emoji authoring.
+- **CHIRP Plus:** expanded profile customization; curated animated emoji packs; larger party and broadcast capacity; expanded host tools; expanded regional blast sending allowances and saved-region options.
+- **CHIRP Pro:** advanced/customizable profile layouts; custom animated emoji creation and customization; highest validated party/broadcast capacity; advanced broadcast moderation/controls; highest validated regional blast allowances and region configuration tools.
+
+All premium capabilities remain subject to server-authoritative entitlements, user preferences, channel/party permissions, moderation and safety limits. Publish exact quotas and audience caps before purchase; do not promise unlimited reach.
+
+### Acceptance criteria for these features
+1. Plus/Pro profile entitlements are enforced by the backend; users can preview, save, reset and control visibility of custom profiles.
+2. Animated emoji packs and custom uploads obey licensing, validation, size/duration, moderation, fallback and reduced-motion requirements.
+3. Broadcast roles, listener authorization, floor control, capacity limits and moderation are server-enforced and load-tested.
+4. Regional regions can be suggested automatically only with appropriate permission/consent; users can edit, pause, manually select or disable them.
+5. A regional blast reveals no recipient's precise location or presence to the sender; opted-out, blocked and muted recipients are excluded.
+6. Blast audience estimates, send limits, cooldowns, reporting and abuse controls are tested under simulated spam/flood conditions.
+7. No blast or broadcast starts a recipient microphone; no recording occurs by default.
+8. Location retention, deletion, permission-denied behavior and privacy disclosures are documented and tested before launch.
