@@ -28,6 +28,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.foundation.Image
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -83,6 +91,7 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
     val scope = rememberCoroutineScope()
     val profilePrefs = remember { context.getSharedPreferences("chirp_profile", android.content.Context.MODE_PRIVATE) }
     var showProfile by remember { mutableStateOf(false) }
+    var selectedTab by remember { mutableStateOf("Home") }
     var activeUserBarDestination by remember { mutableStateOf(if (openAccountOnStart) "Sign in / Sign out" else null) }
     var nationality by remember {
         mutableStateOf(profilePrefs.getString("nationality_code", null)?.let { code ->
@@ -96,21 +105,19 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
     }
     var showNationality by remember { mutableStateOf(profilePrefs.getBoolean("show_nationality", true)) }
     var showHomeCountry by remember { mutableStateOf(profilePrefs.getBoolean("show_home_country", true)) }
-    data class ContactEntry(val id: String, val name: String, val photoUri: String?)
-    fun readContacts(): List<ContactEntry> = runCatching {
+    fun readContacts(): List<ChirpContact> = runCatching {
         val array = JSONArray(profilePrefs.getString("saved_contacts", "[]") ?: "[]")
         List(array.length()) { index ->
             val item = array.getJSONObject(index)
-            ContactEntry(item.getString("id"), item.getString("name"), item.optString("photoUri").takeIf { it.isNotBlank() })
+            ChirpContact(item.getString("id"), item.getString("name"), item.optString("photoUri").takeIf { it.isNotBlank() })
         }
     }.getOrDefault(emptyList())
     var contacts by remember { mutableStateOf(readContacts()) }
     var selectedContactId by remember { mutableStateOf(profilePrefs.getString("selected_contact_id", null)) }
     val selectedContact = contacts.firstOrNull { it.id == selectedContactId }
-    var draftContactName by remember { mutableStateOf("") }
     var draftPhotoUri by remember { mutableStateOf<String?>(null) }
     var editingPhotoContactId by remember { mutableStateOf<String?>(null) }
-    fun persistContacts(updated: List<ContactEntry>) {
+    fun persistContacts(updated: List<ChirpContact>) {
         val array = JSONArray()
         updated.forEach { contact ->
             array.put(JSONObject().put("id", contact.id).put("name", contact.name).put("photoUri", contact.photoUri ?: ""))
@@ -184,6 +191,73 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
         return
     }
 
+    Scaffold(
+        bottomBar = {
+            NavigationBar(containerColor = Color(0xFF0C1522)) {
+                NavigationBarItem(
+                    selected = selectedTab == "Home",
+                    onClick = { selectedTab = "Home" },
+                    icon = { Icon(Icons.Outlined.Home, contentDescription = "Home") },
+                    label = { Text("Home") }
+                )
+                NavigationBarItem(
+                    selected = selectedTab == "Contacts",
+                    onClick = { selectedTab = "Contacts" },
+                    icon = { Icon(Icons.Outlined.People, contentDescription = "Contacts") },
+                    label = { Text("Contacts") }
+                )
+                NavigationBarItem(
+                    selected = selectedTab == "Profile",
+                    onClick = { selectedTab = "Profile"; showProfile = true },
+                    icon = { Icon(Icons.Outlined.AccountCircle, contentDescription = "Profile") },
+                    label = { Text("Profile") }
+                )
+            }
+        }
+    ) { innerPadding ->
+        Box(Modifier.fillMaxSize().padding(innerPadding)) {
+            if (selectedTab == "Contacts") {
+                ChirpContactsScreen(
+                    contacts = contacts,
+                    selectedContactId = selectedContactId,
+                    draftPhotoSelected = draftPhotoUri != null,
+                    onAddContact = { name ->
+                        val newContact = ChirpContact(
+                            id = java.util.UUID.randomUUID().toString(),
+                            name = name,
+                            photoUri = draftPhotoUri
+                        )
+                        persistContacts(contacts + newContact)
+                        selectedContactId = newContact.id
+                        profilePrefs.edit().putString("selected_contact_id", newContact.id).apply()
+                        draftPhotoUri = null
+                    },
+                    onChooseNewPhoto = {
+                        editingPhotoContactId = null
+                        contactPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    },
+                    onChangePhoto = { id ->
+                        editingPhotoContactId = id
+                        contactPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    },
+                    onClearPhoto = { id ->
+                        persistContacts(contacts.map { contact -> if (contact.id == id) contact.copy(photoUri = null) else contact })
+                    },
+                    onSelectForOrb = { id ->
+                        selectedContactId = id
+                        profilePrefs.edit().putString("selected_contact_id", id).apply()
+                        selectedTab = "Home"
+                    },
+                    onRemoveContact = { id ->
+                        val updated = contacts.filterNot { it.id == id }
+                        persistContacts(updated)
+                        if (selectedContactId == id) {
+                            selectedContactId = updated.firstOrNull()?.id
+                            profilePrefs.edit().putString("selected_contact_id", selectedContactId).apply()
+                        }
+                    }
+                )
+            } else {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -287,141 +361,18 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = Color(0xFF101A29),
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(14.dp)
         ) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("CONTACTS · ORB FOCUS", color = Color(0xFF65DDF2), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-                if (contacts.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        contacts.forEach { contact ->
-                            val thumbnail = remember(contact.photoUri) {
-                                contact.photoUri?.let { raw ->
-                                    runCatching {
-                                        val uri = Uri.parse(raw)
-                                        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                                        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                                        val sample = maxOf(1, maxOf(bounds.outWidth, bounds.outHeight) / 160)
-                                        val options = BitmapFactory.Options().apply { inSampleSize = sample }
-                                        context.contentResolver.openInputStream(uri)?.use { stream ->
-                                            BitmapFactory.decodeStream(stream, null, options)?.asImageBitmap()
-                                        }
-                                    }.getOrNull()
-                                }
-                            }
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.clickable {
-                                    selectedContactId = contact.id
-                                    profilePrefs.edit().putString("selected_contact_id", contact.id).apply()
-                                }
-                            ) {
-                                if (thumbnail != null) {
-                                    Image(
-                                        bitmap = thumbnail,
-                                        contentDescription = "${contact.name} profile photo",
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .size(58.dp)
-                                            .clip(CircleShape)
-                                            .border(
-                                                width = if (selectedContactId == contact.id) 2.5.dp else 1.dp,
-                                                color = if (selectedContactId == contact.id) Color(0xFF45D8F2) else Color(0xFF40516A),
-                                                shape = CircleShape
-                                            )
-                                    )
-                                } else {
-                                    Surface(
-                                        modifier = Modifier
-                                            .size(58.dp)
-                                            .clip(CircleShape)
-                                            .border(
-                                                width = if (selectedContactId == contact.id) 2.5.dp else 1.dp,
-                                                color = if (selectedContactId == contact.id) Color(0xFF45D8F2) else Color(0xFF40516A),
-                                                shape = CircleShape
-                                            ),
-                                        color = Color(0xFF1A2C43),
-                                        shape = CircleShape
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Text(contact.name.take(1).uppercase(), color = Color(0xFFE4F5FA), fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
-                                Spacer(Modifier.height(5.dp))
-                                Text(contact.name, color = Color(0xFFCAD7E6), fontSize = 10.sp, maxLines = 1)
-                            }
-                        }
-                    }
-                } else {
-                    Text("Add people to your CHIRP circle. Choose one to bring their portrait into the Orb.", color = Color(0xFF8294AD), fontSize = 12.sp)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column {
+                    Text("ORB CONTACT FOCUS", color = Color(0xFF65DDF2), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(selectedContact?.name ?: "No contact selected", color = Color(0xFFF5F7FA), fontSize = 13.sp)
                 }
-                OutlinedTextField(
-                    value = draftContactName,
-                    onValueChange = { draftContactName = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    label = { Text("Contact display name") },
-                    placeholder = { Text("Enter a name") }
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Button(onClick = {
-                        contactPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    }) { Text(if (draftPhotoUri == null) "Choose photo" else "Photo selected") }
-                    Button(
-                        enabled = draftContactName.isNotBlank(),
-                        onClick = {
-                            val newContact = ContactEntry(
-                                id = java.util.UUID.randomUUID().toString(),
-                                name = draftContactName.trim(),
-                                photoUri = draftPhotoUri
-                            )
-                            val updated = contacts + newContact
-                            persistContacts(updated)
-                            selectedContactId = newContact.id
-                            profilePrefs.edit().putString("selected_contact_id", newContact.id).apply()
-                            draftContactName = ""
-                            draftPhotoUri = null
-                        }
-                    ) { Text("Add contact") }
-                }
-                if (selectedContact != null) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text("Orb focus: ${selectedContact.name}", color = Color(0xFFB8EAF4), fontSize = 12.sp)
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                TextButton(onClick = {
-                                    editingPhotoContactId = selectedContact.id
-                                    contactPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                                }) { Text("Change photo") }
-                                if (selectedContact.photoUri != null) {
-                                    TextButton(onClick = {
-                                        persistContacts(contacts.map { contact ->
-                                            if (contact.id == selectedContact.id) contact.copy(photoUri = null) else contact
-                                        })
-                                    }) { Text("Clear photo") }
-                                }
-                            }
-                        }
-                        TextButton(onClick = {
-                            val updated = contacts.filterNot { it.id == selectedContact.id }
-                            persistContacts(updated)
-                            selectedContactId = updated.firstOrNull()?.id
-                            profilePrefs.edit().putString("selected_contact_id", selectedContactId).apply()
-                        }) { Text("Remove contact") }
-                    }
-                }
-                Text(
-                    "Select a saved contact to transition their portrait into the Orb. Photos stay on this device in this prototype.",
-                    color = Color(0xFF8294AD),
-                    fontSize = 11.sp
-                )
+                TextButton(onClick = { selectedTab = "Contacts" }) { Text("Manage contacts") }
             }
         }
 
@@ -557,5 +508,7 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
             fontSize = 10.sp,
             textAlign = TextAlign.Center
         )
+    }
+        }
     }
 }
