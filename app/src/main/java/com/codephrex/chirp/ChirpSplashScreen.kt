@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,8 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.codephrex.chirp.orb.ChirpOrb
-import com.codephrex.chirp.orb.OrbState
 import kotlinx.coroutines.delay
 
 @Composable
@@ -99,7 +99,11 @@ private fun ChirpSplashScreen(progress: Float, phase: Int) {
             verticalArrangement = Arrangement.Center
         ) {
             Spacer(Modifier.weight(1f))
-            ChirpOrb(state = OrbState.IDLE, reduceMotion = false, diameter = 224.dp)
+            Image(
+                painter = painterResource(id = R.drawable.ic_chirp_launcher_foreground),
+                contentDescription = "Official CHIRP liquid Orb",
+                modifier = Modifier.size(224.dp)
+            )
             Spacer(Modifier.height(30.dp))
             Text("CHIRP", color = Color(0xFFF5FBFF), fontSize = 38.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 7.sp)
             Text("INSTANTLY CONNECTED", color = Color(0xFF62DFFF), fontSize = 10.sp, letterSpacing = 3.sp)
