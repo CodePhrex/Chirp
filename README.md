@@ -23,9 +23,13 @@ CHIRP is an Android-first, internet-connected push-to-talk platform designed for
 
 ## Current project status
 
-This repository is in **Phase 0 — product and engineering foundation**. The product specification and implementation architecture are being established before real-time audio implementation begins. The CHIRP Orb experience is now specified for the Android UI foundation; it is not yet implemented. No production-ready Android client or media service is claimed at this stage.
+The repository now contains the initial native Android/Jetpack Compose app foundation and an animated CHIRP Orb visual prototype. The orb supports preview states, accessibility state semantics and a reduced-motion control. This is a UI prototype only: authentication, backend connectivity, microphone capture, live PTT, WebRTC, push notifications and production media services are not implemented.
 
 See [the roadmap](docs/ROADMAP.md) for implementation gates and acceptance criteria.
+
+## Android prototype
+
+The first native Android app foundation lives in `app/`. See [Android build guide](docs/ANDROID_BUILD.md) for the toolchain, local build commands and GitHub Actions APK artifact instructions. The visual orb states are previews only and do not represent live audio.
 
 ## Documentation
 
