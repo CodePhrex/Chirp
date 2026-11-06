@@ -9,20 +9,22 @@ Deliver product/architecture docs, Android Gradle foundation, backend TypeScript
 
 Acceptance: clean checkout builds in documented environment; CI runs on PRs; no credentials committed; setup is reproducible.
 
-## G1 — Android shell and identity
-Deliver premium theme/design tokens, launch experience/navigation, Home/Contacts/Channels/Parties/Profile shells, registration/sign-in/recovery/profile APIs, session lifecycle and secure local storage.
+## G1 — Android shell, CHIRP Orb and identity
+Deliver premium theme/design tokens, launch experience/navigation, Home/Contacts/Channels/Parties/Profile shells, the animated CHIRP Orb and its explicit UI state model, TalkBack/reduced-motion support, registration/sign-in/recovery/profile APIs, session lifecycle and secure local storage.
 
-Acceptance: navigation/auth work on physical Android device; loading/empty/offline/error states handled; UI tests cover primary flows.
+Orb acceptance: all specified states render with accessible text/icon equivalents; prompts navigate correctly; TalkBack announces meaningful state changes once; reduced-motion and lifecycle behavior are respected; UI tests cover states; the orb cannot delay or block PTT stop/release. See [ORB_EXPERIENCE.md](ORB_EXPERIENCE.md).
+
+General acceptance: navigation/auth work on physical Android device; loading/empty/offline/error states handled; UI tests cover primary flows.
 
 ## G2 — Direct one-to-one PTT
 Deliver WebRTC client, signaling/session lifecycle, audio focus/routing, server-authoritative floor acquire/release, connection quality and speaker states.
 
-Acceptance: two independent devices exchange live audio; simultaneous PTT requests resolve correctly; release/cancel/interruption/network loss stop or recover capture safely; latency/reliability are measured.
+Acceptance: two independent devices exchange live audio; simultaneous PTT requests resolve correctly; release/cancel/interruption/network loss stop or recover capture safely; latency/reliability are measured. Connect the orb to real requesting/granted/transmitting/receiving/busy/connecting events; do not use demo events in production.
 
 ## G3 — Channels and parties
 Deliver public discovery/membership, private invitations/authorization, multi-user routing, party membership and moderator permissions.
 
-Acceptance: authorized members communicate; unauthorized users cannot join/receive protected media; removal affects future access; floor policy handles concurrent requests.
+Acceptance: authorized members communicate; unauthorized users cannot join/receive protected media; removal affects future access; floor policy handles concurrent requests. Connect private-context and channel/party activity prompts to verified service events.
 
 ## G4 — Security and privacy
 Deliver documented media E2EE/key lifecycle, device identity/revocation, group key changes, audit/abuse-report flows and retention/deletion controls.
@@ -32,7 +34,7 @@ Acceptance: tests cover key rotation, revoked members, replay and unauthorized a
 ## G5 — Background operation and devices
 Deliver supported Android foreground-service behavior, persistent communication notification, push signaling, Bluetooth/wired headset support, route changes and reconnection.
 
-Acceptance: supported locked-screen/background scenarios work; OS restrictions are respected; route changes do not leave microphone capture running unexpectedly.
+Acceptance: supported locked-screen/background scenarios work; OS restrictions are respected; route changes do not leave microphone capture running unexpectedly. Background prompts must use Android notification/foreground-service surfaces; do not depend on an in-app orb when the app is not visible.
 
 ## G6 — Subscription and monetization
 Deliver Google Play Billing, backend purchase verification, entitlement state machine, renewal/grace/cancel/refund/expiration handling and paywall/subscription UI.
