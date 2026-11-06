@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,7 +61,11 @@ fun ChirpContactsScreen(
     onChangePhoto: (String) -> Unit,
     onClearPhoto: (String) -> Unit,
     onSelectForOrb: (String) -> Unit,
-    onRemoveContact: (String) -> Unit
+    onRemoveContact: (String) -> Unit,
+    onOrbColorChange: (String, Long) -> Unit,
+    onOrbSizeChange: (String, Float) -> Unit,
+    onChangeWallpaper: (String) -> Unit,
+    onClearWallpaper: (String) -> Unit
 ) {
     val context = LocalContext.current
     var searchQuery by remember { mutableStateOf("") }
