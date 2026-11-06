@@ -41,6 +41,7 @@ enum class OrbState(
 
     companion object {
         val demoStates = entries
+        val connectionSequence = listOf(CONNECTING, AUTHENTICATING, ESTABLISHING, CONNECTED, COMPLETED)
 
         fun next(current: OrbState): OrbState {
             val index = demoStates.indexOf(current)
