@@ -333,3 +333,19 @@ The user bar opens these destinations:
 Add-ons must declare compatibility, entitlement tier, price or free status, permissions, data use, version and publisher. Install/enable/disable/update/remove lifecycle must be explicit. No add-on may inject executable code, bypass permissions, access private data outside its declared scope, alter PTT authorization or replace/redesign the trademarked Orb. Paid add-ons require transparent pricing and server-side entitlement validation. Users retain control over notifications, data and purchased entitlements subject to store rules.
 
 Prototype screens may preview these destinations, but must label unavailable account, billing, server and add-on lifecycle actions as not yet connected. Never simulate successful authentication or purchases.
+
+
+### Contact portraits fused into the CHIRP Orb
+
+The Orb may visually focus on a selected contact using that contact's approved profile photo. The portrait is integrated into the existing Orb energy chamber—not displayed as a detached avatar or replacement graphic—and participates in the Orb's established breathing/pulse animation, lighting, glass treatment and signal-state color response.
+
+- Contacts have profile photos, display names and stable account identities. Users can choose a contact as the current Orb focus.
+- Clip portrait imagery to a circular/soft-glass viewport within the Orb's inner chamber. Blend with subtle energy tint, edge illumination and the existing nucleus/ring effects while keeping the person's face recognizable.
+- Preserve the trademarked Orb's outer geometry, telemetry rings, satellites, proportions, palette logic and state hierarchy. The portrait is a content layer, not a redesign.
+- The Orb must support no-photo fallback, loading/error fallback, image replacement/removal, aspect-ratio cropping and safe decoding of large images.
+- Portrait selection is explicit and permission-scoped. Use Android's system photo picker; do not request broad media-library access for a single selection.
+- Only show a contact photo to users authorized to view that contact's profile. Respect profile visibility, blocks and account deletion. Do not use a portrait to infer identity or sensitive traits.
+- Provide accessible text identifying the focused contact; do not rely on the image alone. Reduced-motion mode must use a static portrait treatment without pulsing/rotation effects.
+- Contact photo data and selection must eventually sync through the authenticated profile/contact service; local prototype persistence is not the production source of truth.
+
+**Acceptance criteria:** selecting a contact photo renders it inside the existing Orb chamber; the portrait follows the Orb's pulse/energy treatment; removing it restores the original Orb; the original Orb structure remains intact; large/invalid images fail safely; reduced-motion and TalkBack remain supported; access checks prevent unauthorized portrait display.
