@@ -18,11 +18,13 @@ android {
         val facebookAppId = providers.gradleProperty("CHIRP_FACEBOOK_APP_ID").orElse("").get()
         val facebookClientToken = providers.gradleProperty("CHIRP_FACEBOOK_CLIENT_TOKEN").orElse("").get()
         val telegramClientId = providers.gradleProperty("CHIRP_TELEGRAM_CLIENT_ID").orElse("").get()
+        val telegramRedirectUri = providers.gradleProperty("CHIRP_TELEGRAM_REDIRECT_URI").orElse("chirp://auth/telegram/callback").get()
         buildConfigField("String", "CHIRP_API_BASE_URL", "\"$chirpApiBaseUrl\"")
         buildConfigField("String", "CHIRP_GOOGLE_SERVER_CLIENT_ID", "\"$googleServerClientId\"")
         buildConfigField("String", "CHIRP_FACEBOOK_APP_ID", "\"$facebookAppId\"")
         buildConfigField("String", "CHIRP_FACEBOOK_CLIENT_TOKEN", "\"$facebookClientToken\"")
         buildConfigField("String", "CHIRP_TELEGRAM_CLIENT_ID", "\"$telegramClientId\"")
+        buildConfigField("String", "CHIRP_TELEGRAM_REDIRECT_URI", "\"$telegramRedirectUri\"")
         manifestPlaceholders["facebookAppId"] = facebookAppId
         manifestPlaceholders["facebookClientToken"] = facebookClientToken
         applicationId = "com.codephrex.chirp"
