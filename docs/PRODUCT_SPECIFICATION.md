@@ -38,7 +38,17 @@ CHIRP brings the immediacy of a walkie-talkie to connected devices. A user choos
 Email registration and verification, secure sign-in/out, password recovery, optional identity-provider sign-in, unique username, device/session management and account deletion.
 
 ### Contacts and direct communication
-Search users by permitted identifiers; send/accept/decline contact requests; block/report users; start private one-to-one PTT; display presence according to privacy settings; notify recipients of incoming sessions when appropriate.
+Provide a dedicated Contacts destination with searchable CHIRP identities, contact requests, favorites/pinned contacts, presence, and one-tap direct PTT. Users may add contacts by permitted username lookup, QR code or invitation link. Contact requests support send, accept, decline and cancellation. Users can block/report contacts and control discoverability and presence visibility. Contact profiles expose direct PTT and Signature Chirp invitation actions.
+
+### Recent Chirps
+Provide a dedicated Recent Chirps activity history for incoming and outgoing connection attempts and completed communication sessions. Each entry records the contact/channel/party identity, direction, timestamp, outcome (completed, missed, declined, unanswered, failed), and session duration when applicable. Entries support quick reconnect, opening the relevant contact/context, and deletion; users can clear their history. The initial implementation stores connection metadata only, not voice recordings or transcripts. Define retention and account-deletion behavior; sync history across devices only with authenticated authorization.
+
+### Signature Chirp™ connection invitation
+Signature Chirp is CHIRP's branded, recipient-visible request to connect—not an unsolicited microphone call and not a live audio transmission. From a contact profile, Recent Chirps entry or Home, a user can send a Signature Chirp invitation. The recipient receives an OS push notification/in-app prompt identifying the requester and offering Accept, Decline or Ignore. Acceptance creates/joins the authorized direct PTT session; only after explicit acceptance and a separate user-initiated press-to-talk action may microphone capture begin.
+
+The signature includes a distinctive original CHIRP alert sound, notification presentation and matching orb prompt/state. Sound playback is subject to recipient device notification settings, channel importance, Do Not Disturb, volume and OS delivery behavior; the app must provide a visual/haptic alternative where permitted and must not promise audible delivery. Provide per-contact mute/block controls, global notification preferences, rate limits, cooldowns, duplicate suppression and abuse reporting. Do not repeatedly alert a recipient who has ignored or declined requests.
+
+Trademark note: “Signature Chirp™” is a proposed product/feature mark, not a representation that trademark rights are registered or cleared. Conduct legal trademark clearance before commercial launch. Commission or create an original sound and document ownership/licensing; assess sound-mark registration separately with counsel.
 
 ### Push-to-talk
 - Large press-and-hold control with accessible touch target.
@@ -71,7 +81,7 @@ Public channels are discoverable and joinable under published policies. Private 
 Create temporary or persistent invitation-only groups; invite by in-app contact, one-time link or code; revoke invitations; remove members; transfer ownership; assign moderators; lock membership; close/archive parties; display participants and active speaker.
 
 ### Presence and notifications
-Presence states include online, offline, away, busy and do-not-disturb. Live transmitting/receiving indicators are session-scoped. Push notifications are for signaling and invitations, not voice transport.
+Presence states include online, offline, away, busy and do-not-disturb. Live transmitting/receiving indicators are session-scoped. Push notifications are for signaling and invitations, not voice transport. Notification delivery is best-effort and respects Android notification permission, channel settings, DND and user preferences. Signature Chirp invitations use a dedicated notification category/channel with requester identity and safe actions. Sensitive preview content is configurable. Notification actions must revalidate invitation status and authorization on the server.
 
 ### Messaging
 Text messaging may accompany direct sessions, channels and parties. Voice remains primary. Retention, deletion and reporting policies must be documented before public launch.
@@ -83,7 +93,7 @@ Microphone permission, audio focus, speaker/earpiece/wired/Bluetooth routing, ec
 Block/report flows; member removal and access restriction; rate limits; published channel rules; abuse response process. No automatic recording by default. Recording requires explicit consent, visible indicators, retention controls and legal review.
 
 ## Information architecture
-Five primary destinations: Home, Contacts, Channels, Parties and Profile. Home provides active communication, the CHIRP Orb, prominent PTT, recent activity and connection status. Communication screens prioritize the talk control, speaker identity, connection quality and a clear leave action.
+Six primary destinations: Home, Contacts, Recent Chirps, Channels, Parties and Profile. Home provides active communication, the CHIRP Orb, prominent PTT, a compact recent-activity preview and a Signature Chirp entry point. Communication screens prioritize the talk control, speaker identity, connection quality and a clear leave action.
 
 ## Design system
 Premium dark-first visual system with restrained electric-blue/cyan accents, readable typography, consistent spacing, rounded surfaces and high-contrast states.
@@ -111,6 +121,9 @@ Initial targets to validate: PTT grant acknowledgment under 300 ms p95 on health
 
 ## MVP acceptance criteria
 1. Two independent Android devices authenticate and exchange live direct PTT audio.
+2. Users can search/add contacts, manage requests, favorites and blocking, and start a direct session.
+3. Recent Chirps accurately records session metadata and outcomes, supports reconnect and deletion, and never records audio by default.
+4. Signature Chirp invitations notify the intended recipient with requester identity and Accept/Decline/Ignore actions; acceptance is explicit and never starts microphone capture by itself.
 2. Speaking floor is server-authoritative and concurrent requests are handled correctly.
 3. Users create/join channels and exchange audio with authorized members.
 4. Private party invitations and membership revocation work.
