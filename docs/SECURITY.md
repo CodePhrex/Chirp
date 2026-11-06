@@ -55,3 +55,12 @@ Keep secrets out of source control and build logs. Separate development/staging/
 
 ## Release security gates
 Do not claim production E2EE until the protocol is documented; membership changes rotate/restrict keys correctly; unauthorized media subscription tests pass; SFU/backend plaintext access is evaluated; device revocation and recovery are tested; independent security review is completed; and user-facing claims are accurate.
+
+
+## Authentication implementation notes
+
+The initial API uses Argon2id for password hashing, HTTPS-required deployment, short-lived signed access tokens, rotating opaque refresh tokens stored as SHA-256 hashes, server-side provider token validation and provider-subject uniqueness. Google ID tokens must be verified for signature, issuer, audience and expiry. Facebook access tokens must be validated against the configured Meta app before accepting the Graph API subject. Telegram ID tokens must be validated against Telegram's published JWKS with issuer, audience and expiry checks.
+
+Never silently merge an OAuth identity because its email matches an existing CHIRP account. Require an authenticated explicit link flow or account-recovery procedure. Provider secrets remain server-side; mobile builds contain public client IDs only. Telegram Login uses Authorization Code + PKCE when using the OIDC browser flow. Do not use Telegram's general MTProto account-login API as a third-party app sign-in shortcut.
+
+Outstanding release gates: email verification and recovery; explicit provider link/unlink with reauthentication; CSRF/state/nonce/PKCE validation for browser handoffs; refresh-token replay detection and session-family revocation; device/session management; deletion; provider configuration review; dependency and penetration testing; abuse/rate-limit monitoring.
