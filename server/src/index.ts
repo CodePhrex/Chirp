@@ -268,8 +268,11 @@ app.post("/v1/auth/telegram/exchange", async (request, reply) => {
     nonce: z.string().min(16),
     redirectUri: z.string().url()
   }).safeParse(request.body);
-  if (!body.success || !env("TELEGRAM_CLIENT_ID") || !env("TELEGRAM_CLIENT_SECRET")) {
+  if (!body.success || !env("TELEGRAM_CLIENT_ID") || !env("TELEGRAM_CLIENT_SECRET") || !env("TELEGRAM_REDIRECT_URI")) {
     return reply.code(503).send({ error: "TELEGRAM_AUTH_NOT_CONFIGURED" });
+  }
+  if (body.data.redirectUri !== env("TELEGRAM_REDIRECT_URI")) {
+    return reply.code(400).send({ error: "TELEGRAM_REDIRECT_URI_MISMATCH" });
   }
   const form = new URLSearchParams({
     grant_type: "authorization_code",
