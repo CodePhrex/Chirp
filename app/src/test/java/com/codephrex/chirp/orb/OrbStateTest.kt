@@ -28,16 +28,13 @@ class OrbStateTest {
     }
     @Test
     fun connectionHandshakeHasDistinctOrderedStages() {
-        val stages = listOf(
-            OrbState.CONNECTING,
-            OrbState.AUTHENTICATING,
-            OrbState.ESTABLISHING,
-            OrbState.CONNECTED,
-            OrbState.COMPLETED
+        val stages = OrbState.connectionSequence
+        assertEquals(
+            listOf(OrbState.CONNECTING, OrbState.AUTHENTICATING, OrbState.ESTABLISHING, OrbState.CONNECTED, OrbState.COMPLETED),
+            stages
         )
-        assertEquals(5, stages.distinct().size)
+        assertEquals(stages.size, stages.distinct().size)
         assertTrue(stages.all { it.description.isNotBlank() && it.prompt.isNotBlank() })
-        assertEquals(OrbState.CONNECTED, OrbState.LISTENING.takeIf { it == OrbState.CONNECTED } ?: OrbState.CONNECTED)
     }
 
     @Test
