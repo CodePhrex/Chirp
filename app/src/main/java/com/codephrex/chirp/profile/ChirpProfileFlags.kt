@@ -12,6 +12,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -121,6 +123,16 @@ fun ChirpProfileFlagsScreen(
     onHomeCountryChange: (ChirpCountry?) -> Unit,
     onShowNationalityChange: (Boolean) -> Unit,
     onShowHomeCountryChange: (Boolean) -> Unit,
+    displayName: String,
+    onDisplayNameChange: (String) -> Unit,
+    bio: String,
+    onBioChange: (String) -> Unit,
+    activityStatus: String,
+    onActivityStatusChange: (String) -> Unit,
+    mindDraft: String,
+    onMindDraftChange: (String) -> Unit,
+    mindUpdate: String,
+    onPublishMind: () -> Unit,
     onBack: () -> Unit
 ) {
     var pickingNationality by remember { mutableStateOf(false) }
@@ -131,7 +143,19 @@ fun ChirpProfileFlagsScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         TextButton(onClick = onBack) { Text("‹  Back to CHIRP") }
-        Text("Profile identity", color = Color(0xFFF5F7FA), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("Your CHIRP profile", color = Color(0xFFF5F7FA), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        ChirpProfileIdentitySection(
+            displayName = displayName,
+            onDisplayNameChange = onDisplayNameChange,
+            bio = bio,
+            onBioChange = onBioChange,
+            activityStatus = activityStatus,
+            onActivityStatusChange = onActivityStatusChange,
+            mindDraft = mindDraft,
+            onMindDraftChange = onMindDraftChange,
+            mindUpdate = mindUpdate,
+            onPublishMind = onPublishMind
+        )
         Text(
             "Choose the flags you want others to see. These are optional and self-declared.",
             color = Color(0xFF94A3B8),
@@ -209,3 +233,93 @@ private fun CountryChoiceCard(
         }
     }
 }
+
+@Composable
+private fun ChirpProfileIdentitySection(
+    displayName: String,
+    onDisplayNameChange: (String) -> Unit,
+    bio: String,
+    onBioChange: (String) -> Unit,
+    activityStatus: String,
+    onActivityStatusChange: (String) -> Unit,
+    mindDraft: String,
+    onMindDraftChange: (String) -> Unit,
+    mindUpdate: String,
+    onPublishMind: () -> Unit
+) {
+    var statusMenuExpanded by remember { mutableStateOf(false) }
+    val statuses = listOf("Available", "Listening", "Transmitting", "Busy", "Offline")
+    Surface(color = Color(0xFF111B2B), shape = RoundedCornerShape(18.dp)) {
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("PROFILE DETAILS", color = Color(0xFF65DDF2), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+            OutlinedTextField(
+                value = displayName,
+                onValueChange = onDisplayNameChange,
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text("Display name") },
+                placeholder = { Text("How people see you") }
+            )
+            OutlinedTextField(
+                value = bio,
+                onValueChange = onBioChange,
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 2,
+                maxLines = 4,
+                label = { Text("Bio") },
+                placeholder = { Text("A little about you…") }
+            )
+            Text("ACTIVITY STATUS", color = Color(0xFF65DDF2), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(color = Color(0xFF163A3A), shape = RoundedCornerShape(50)) {
+                    Text("●  $activityStatus", color = Color(0xFF8CE6C1), modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.labelMedium)
+                }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = { statusMenuExpanded = true }) { Text("Change") }
+                DropdownMenu(expanded = statusMenuExpanded, onDismissRequest = { statusMenuExpanded = false }) {
+                    statuses.forEach { status ->
+                        DropdownMenuItem(
+                            text = { Text(status) },
+                            onClick = {
+                                onActivityStatusChange(status)
+                                statusMenuExpanded = false
+                            }
+                        )
+                    }
+                }
+            }
+            Text("WHAT'S ON YOUR MIND?", color = Color(0xFF65DDF2), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+            OutlinedTextField(
+                value = mindDraft,
+                onValueChange = onMindDraftChange,
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 2,
+                maxLines = 4,
+                label = { Text("Share an update") },
+                placeholder = { Text("What's happening with you?") }
+            )
+            Button(
+                onClick = onPublishMind,
+                enabled = mindDraft.isNotBlank(),
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Share with my circle") }
+            if (mindUpdate.isNotBlank()) {
+                Surface(color = Color(0xFF0B2634), shape = RoundedCornerShape(14.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("YOUR LATEST UPDATE", color = Color(0xFF65DDF2), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Text(mindUpdate, color = Color(0xFFE6EDF7), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+            Text(
+                "Your profile details and update are saved on this device for now. Sharing with other CHIRP users will activate when account sync is connected.",
+                color = Color(0xFF71839C),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+
