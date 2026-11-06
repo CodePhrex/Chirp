@@ -512,3 +512,4 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
         }
     }
 }
+}
