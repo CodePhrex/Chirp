@@ -1,6 +1,11 @@
 package com.codephrex.chirp
 
 import android.provider.Settings
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -16,6 +21,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -71,6 +80,34 @@ fun ChirpHomeScreen() {
     }
     var showNationality by remember { mutableStateOf(profilePrefs.getBoolean("show_nationality", true)) }
     var showHomeCountry by remember { mutableStateOf(profilePrefs.getBoolean("show_home_country", true)) }
+    var contactName by remember { mutableStateOf(profilePrefs.getString("orb_contact_name", "") ?: "") }
+    var contactPortrait by remember {
+        mutableStateOf(profilePrefs.getString("orb_contact_photo_uri", null)?.let { raw ->
+            runCatching {
+                context.contentResolver.openInputStream(Uri.parse(raw))?.use { stream ->
+                    BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                }
+            }.getOrNull()
+        })
+    }
+    val contactPhotoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val bitmap = runCatching {
+                context.contentResolver.openInputStream(uri)?.use { stream ->
+                    BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                }
+            }.getOrNull()
+            if (bitmap != null) {
+                contactPortrait = bitmap
+                profilePrefs.edit().putString("orb_contact_photo_uri", uri.toString()).apply()
+            }
+        }
+    }
 
     if (activeUserBarDestination != null) {
         ChirpUserBarDestinationScreen(
@@ -176,8 +213,47 @@ fun ChirpHomeScreen() {
             state = selectedState,
             reduceMotion = reduceMotion,
             diameter = 236.dp,
+            contactPortrait = contactPortrait,
             onClick = { promptExpanded = !promptExpanded }
         )
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = Color(0xFF101A29),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("ORB CONTACT", color = Color(0xFF65DDF2), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                OutlinedTextField(
+                    value = contactName,
+                    onValueChange = {
+                        contactName = it
+                        profilePrefs.edit().putString("orb_contact_name", it).apply()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("Contact display name") },
+                    placeholder = { Text("Name shown with the Orb") }
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Button(onClick = {
+                        contactPhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }) { Text(if (contactPortrait == null) "Add profile photo" else "Change photo") }
+                    if (contactPortrait != null) {
+                        TextButton(onClick = {
+                            contactPortrait = null
+                            profilePrefs.edit().remove("orb_contact_photo_uri").apply()
+                        }) { Text("Remove") }
+                    }
+                }
+                Text(
+                    if (contactPortrait != null) "This contact portrait is blended into the Orb animation."
+                    else "Add a contact photo to fuse their portrait into the Orb's animated energy chamber.",
+                    color = Color(0xFF8294AD),
+                    fontSize = 11.sp
+                )
+            }
+        }
 
         Text(
             selectedState.title,
