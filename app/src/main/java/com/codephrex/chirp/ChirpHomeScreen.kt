@@ -1,6 +1,7 @@
 package com.codephrex.chirp
 
 import android.provider.Settings
+import com.codephrex.chirp.orb.OrbStyle
 import org.json.JSONArray
 import org.json.JSONObject
 import android.graphics.BitmapFactory
@@ -120,7 +121,8 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                 photoUri = item.optString("photoUri").takeIf { it.isNotBlank() },
                 orbColor = item.optLong("orbColor", 0xFF45D8F2L),
                 orbSizeDp = item.optDouble("orbSizeDp", 236.0).toFloat(),
-                wallpaperUri = item.optString("wallpaperUri").takeIf { it.isNotBlank() }
+                wallpaperUri = item.optString("wallpaperUri").takeIf { it.isNotBlank() },
+                orbStyleId = item.optString("orbStyleId", OrbStyle.LIQUID_DROP.id)
             )
         }
     }.getOrDefault(emptyList())
@@ -133,7 +135,7 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
     fun persistContacts(updated: List<ChirpContact>) {
         val array = JSONArray()
         updated.forEach { contact ->
-            array.put(JSONObject().put("id", contact.id).put("name", contact.name).put("photoUri", contact.photoUri ?: "").put("orbColor", contact.orbColor).put("orbSizeDp", contact.orbSizeDp.toDouble()).put("wallpaperUri", contact.wallpaperUri ?: ""))
+            array.put(JSONObject().put("id", contact.id).put("name", contact.name).put("photoUri", contact.photoUri ?: "").put("orbColor", contact.orbColor).put("orbSizeDp", contact.orbSizeDp.toDouble()).put("wallpaperUri", contact.wallpaperUri ?: "").put("orbStyleId", contact.orbStyleId))
         }
         profilePrefs.edit().putString("saved_contacts", array.toString()).apply()
         contacts = updated
@@ -245,6 +247,9 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                     },
                     onOrbSizeChange = { id, size ->
                         persistContacts(contacts.map { contact -> if (contact.id == id) contact.copy(orbSizeDp = size) else contact })
+                    },
+                    onOrbStyleChange = { id, styleId ->
+                        persistContacts(contacts.map { contact -> if (contact.id == id) contact.copy(orbStyleId = OrbStyle.fromId(styleId).id) else contact })
                     },
                     onChangeWallpaper = { id ->
                         editingWallpaperContactId = id
@@ -441,6 +446,7 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                     contactPortrait = focusedImage,
                     focusedContactName = focused?.name,
                     orbColor = Color(focused?.orbColor ?: 0xFF45D8F2L),
+                    style = OrbStyle.fromId(focused?.orbStyleId),
                     onClick = { promptExpanded = !promptExpanded }
                 )
             }
