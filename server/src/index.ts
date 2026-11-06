@@ -210,11 +210,11 @@ app.post("/v1/auth/login", async (request, reply) => {
 });
 
 app.post("/v1/auth/google", async (request, reply) => {
-  const body = z.object({ idToken: z.string().min(20) }).safeParse(request.body);
+  const body = z.object({ idToken: z.string().min(20), nonce: z.string().min(16) }).safeParse(request.body);
   if (!body.success || !env("GOOGLE_CLIENT_ID")) return reply.code(503).send({ error: "GOOGLE_AUTH_NOT_CONFIGURED" });
   const ticket = await googleClient.verifyIdToken({ idToken: body.data.idToken, audience: env("GOOGLE_CLIENT_ID") });
   const payload = ticket.getPayload();
-  if (!payload?.sub || !payload.email || payload.email_verified !== true) {
+  if (!payload?.sub || !payload.email || payload.email_verified !== true || payload.nonce !== body.data.nonce) {
     return reply.code(401).send({ error: "GOOGLE_ID_TOKEN_INVALID" });
   }
   const user = await resolveSocialIdentity({
