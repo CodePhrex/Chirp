@@ -109,6 +109,7 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
     var activityStatus by remember { mutableStateOf(profilePrefs.getString("activity_status", "Available") ?: "Available") }
     var mindDraft by remember { mutableStateOf("") }
     var mindUpdate by remember { mutableStateOf(profilePrefs.getString("mind_update", "") ?: "") }
+    var activityPosts by remember { mutableStateOf(readChirpActivityPosts(profilePrefs.getString("activity_feed_posts", "[]"))) }
     fun readContacts(): List<ChirpContact> = runCatching {
         val array = JSONArray(profilePrefs.getString("saved_contacts", "[]") ?: "[]")
         List(array.length()) { index ->
@@ -405,6 +406,21 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                 TextButton(onClick = { selectedTab = "Contacts" }) { Text("Manage contacts") }
             }
         }
+
+        ChirpActivityFeed(
+            posts = activityPosts,
+            displayName = profileDisplayName,
+            onPublish = { message ->
+                val post = ChirpActivityPost(
+                    id = java.util.UUID.randomUUID().toString(),
+                    author = profileDisplayName.ifBlank { "You" },
+                    message = message,
+                    createdAt = System.currentTimeMillis()
+                )
+                activityPosts = (listOf(post) + activityPosts).take(100)
+                profilePrefs.edit().putString("activity_feed_posts", encodeChirpActivityPosts(activityPosts)).apply()
+            }
+        )
 
         Text(
             selectedState.title,
