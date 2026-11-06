@@ -60,6 +60,22 @@ fun ChirpAuthScreen(onBack: () -> Unit) {
     val signedIn = signedInNumber.isNotBlank()
 
     LaunchedEffect(Unit) {
+        val cachedRefresh = saved?.optString("refreshToken").orEmpty()
+        if (cachedRefresh.isNotBlank()) {
+            runCatching { ChirpAuthApi.refresh(cachedRefresh) }
+                .onSuccess { session ->
+                    ChirpSessionStore.save(context, session)
+                    signedInName = session.displayName
+                    signedInNumber = session.chirpNumber
+                }
+                .onFailure { error ->
+                    if (error.message == "REFRESH_TOKEN_INVALID") {
+                        ChirpSessionStore.clear(context)
+                        signedInName = ""
+                        signedInNumber = ""
+                    }
+                }
+        }
         ChirpTelegramLoginBridge.results.collect { result ->
             when (result) {
                 is TelegramOAuthResult.Failure -> message = result.message
@@ -189,7 +205,7 @@ fun ChirpAuthScreen(onBack: () -> Unit) {
                         )
                     }
                 },
-                enabled = !busy && BuildConfig.CHIRP_FACEBOOK_APP_ID.isNotBlank(),
+                enabled = !busy && BuildConfig.CHIRP_FACEBOOK_APP_ID.isNotBlank() && BuildConfig.CHIRP_FACEBOOK_CLIENT_TOKEN.isNotBlank(),
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Continue with Facebook") }
             OutlinedButton(
