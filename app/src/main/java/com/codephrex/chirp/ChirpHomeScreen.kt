@@ -214,6 +214,7 @@ fun ChirpHomeScreen() {
             reduceMotion = reduceMotion,
             diameter = 236.dp,
             contactPortrait = contactPortrait,
+            focusedContactName = contactName.takeIf { contactPortrait != null && it.isNotBlank() },
             onClick = { promptExpanded = !promptExpanded }
         )
 
