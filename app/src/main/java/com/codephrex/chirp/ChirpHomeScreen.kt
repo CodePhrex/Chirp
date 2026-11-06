@@ -40,6 +40,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +55,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.codephrex.chirp.orb.ChirpOrb
 import com.codephrex.chirp.orb.OrbState
 import com.codephrex.chirp.profile.ChirpCountry
@@ -75,6 +78,8 @@ fun ChirpHomeScreen() {
     var reduceMotion by remember { mutableStateOf(systemAnimationsOff) }
     var selectedState by remember { mutableStateOf(OrbState.IDLE) }
     var promptExpanded by remember { mutableStateOf(false) }
+    var connectionPreviewRunning by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val profilePrefs = remember { context.getSharedPreferences("chirp_profile", android.content.Context.MODE_PRIVATE) }
     var showProfile by remember { mutableStateOf(false) }
     var activeUserBarDestination by remember { mutableStateOf<String?>(null) }
@@ -232,32 +237,45 @@ fun ChirpHomeScreen() {
         )
 
         Spacer(Modifier.height(22.dp))
-        Crossfade(
-            targetState = selectedContact,
-            label = "contact-orb-focus"
-        ) { focused ->
-            val focusedImage = remember(focused?.photoUri) {
-                focused?.photoUri?.let { raw ->
-                    runCatching {
-                        val uri = Uri.parse(raw)
-                        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                        val sample = maxOf(1, maxOf(bounds.outWidth, bounds.outHeight) / 768)
-                        val options = BitmapFactory.Options().apply { inSampleSize = sample }
-                        context.contentResolver.openInputStream(uri)?.use { stream ->
-                            BitmapFactory.decodeStream(stream, null, options)?.asImageBitmap()
-                        }
-                    }.getOrNull()
-                }
-            }
-            ChirpOrb(
-                state = selectedState,
-                reduceMotion = reduceMotion,
-                diameter = 236.dp,
-                contactPortrait = focusedImage,
-                focusedContactName = focused?.name,
-                onClick = { promptExpanded = !promptExpanded }
+        Box(
+            modifier = Modifier.fillMaxWidth().height(270.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                "CHIRP",
+                color = Color(0xFF8BC9E8).copy(alpha = 0.075f),
+                fontSize = 58.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 10.sp,
+                maxLines = 1
             )
+            Crossfade(
+                targetState = selectedContact,
+                label = "contact-orb-focus"
+            ) { focused ->
+                val focusedImage = remember(focused?.photoUri) {
+                    focused?.photoUri?.let { raw ->
+                        runCatching {
+                            val uri = Uri.parse(raw)
+                            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+                            val sample = maxOf(1, maxOf(bounds.outWidth, bounds.outHeight) / 768)
+                            val options = BitmapFactory.Options().apply { inSampleSize = sample }
+                            context.contentResolver.openInputStream(uri)?.use { stream ->
+                                BitmapFactory.decodeStream(stream, null, options)?.asImageBitmap()
+                            }
+                        }.getOrNull()
+                    }
+                }
+                ChirpOrb(
+                    state = selectedState,
+                    reduceMotion = reduceMotion,
+                    diameter = 236.dp,
+                    contactPortrait = focusedImage,
+                    focusedContactName = focused?.name,
+                    onClick = { promptExpanded = !promptExpanded }
+                )
+            }
         }
 
         Surface(
@@ -406,6 +424,34 @@ fun ChirpHomeScreen() {
             color = selectedState.color,
             fontSize = 21.sp,
             fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.height(12.dp))
+        Button(
+            enabled = !connectionPreviewRunning && !reduceMotion,
+            onClick = {
+                scope.launch {
+                    connectionPreviewRunning = true
+                    listOf(
+                        OrbState.CONNECTING,
+                        OrbState.AUTHENTICATING,
+                        OrbState.ESTABLISHING,
+                        OrbState.CONNECTED,
+                        OrbState.COMPLETED
+                    ).forEach { stage ->
+                        selectedState = stage
+                        delay(850)
+                    }
+                    selectedState = OrbState.CONNECTED
+                    connectionPreviewRunning = false
+                }
+            }
+        ) {
+            Text(if (connectionPreviewRunning) "Connection sequence running…" else "Preview connection sequence")
+        }
+        Text(
+            "Visual sequence preview only · No network session is started",
+            color = Color(0xFF74849A),
+            fontSize = 10.sp
         )
         Spacer(Modifier.height(6.dp))
         Text(
