@@ -34,8 +34,26 @@ CHIRP brings the immediacy of a walkie-talkie to connected devices. A user choos
 
 ## Functional requirements
 
-### Accounts and identity
-Email registration and verification, secure sign-in/out, password recovery, optional identity-provider sign-in, unique username, device/session management and account deletion.
+### Accounts, authentication and identity
+Support account creation and sign-in with:
+- Email address and password, including email verification and secure password recovery.
+- Google sign-in.
+- Facebook Login using Meta's supported OAuth flow.
+- Telegram sign-in using Telegram's supported Login/OIDC flow and the required bot/application configuration.
+
+All providers authenticate into one canonical CHIRP account. The backend validates provider tokens/callbacks, issuer, audience/client ID, signature, expiry, nonce/state and applicable PKCE protections before issuing CHIRP access/refresh sessions. Provider secrets remain server-side; never embed confidential client secrets in the Android application. Use short-lived access tokens, rotated/revocable refresh tokens, secure device storage, session/device management, logout, suspicious-login protections and account deletion.
+
+Account linking is explicit and secure. A user already signed in may link or unlink Facebook, Telegram, Google or email credentials after re-authentication. When a provider identity appears to match an existing account, do not silently merge accounts or create a duplicate profile; require proof of control of the existing CHIRP account and a clear confirmation step. Do not assume Facebook and Telegram expose a verified email address. Use the provider's stable subject/user ID as the external identity key, scoped by provider, and keep it separate from editable CHIRP profile fields.
+
+On first successful registration, create one canonical CHIRP profile and assign its permanent, globally unique Chirp Number. Provider display names, avatars and optional profile claims may prefill a profile only with user consent; users can edit them independently.
+
+### User profile
+Each account has a profile containing profile photo/avatar, display name, unique username, permanent Chirp Number, optional general location, editable bio, account creation date, presence/discoverability settings, created or administered channels, and owned Chirp Codes. Users control visibility independently for location, bio, presence, channels and code inventory (public, contacts-only or private where appropriate). Never expose precise device location by default.
+
+### Chirp Codes
+A Chirp Code is a persistent, unique CHIRP-network address mapped to an account or channel. It is a virtual routing/identity identifier within CHIRP's internet-based service, not a licensed RF frequency and does not authorize transmission over physical radio spectrum. Every account receives one permanent personal Chirp Number at registration. It remains linked to that account when username, display name, avatar or location changes.
+
+The code registry is server-authoritative and enforces global uniqueness, ownership, namespace separation (personal vs channel), reserved ranges, abuse controls and auditable assignment. Codes are not silently reassigned after account deletion; define a retention/tombstone policy. Additional memorable/premium codes may be offered later as an optional entitlement or purchase, but do not allow paid codes to bypass contact consent, channel membership, blocking, moderation, privacy or subscription limits. A Chirp Code lookup reveals only information the owner's profile visibility settings permit.
 
 ### Contacts and direct communication
 Provide a dedicated Contacts destination with searchable CHIRP identities, contact requests, favorites/pinned contacts, presence, and one-tap direct PTT. Users may add contacts by permitted username lookup, QR code or invitation link. Contact requests support send, accept, decline and cancellation. Users can block/report contacts and control discoverability and presence visibility. Contact profiles expose direct PTT and Signature Chirp invitation actions.
@@ -120,16 +138,20 @@ Google Play Billing is the initial Android purchase channel. Backend entitlement
 Initial targets to validate: PTT grant acknowledgment under 300 ms p95 on healthy supported networks; end-to-end audio latency target under 500 ms p95; safe reconnect after temporary network loss; server-side authorization for protected actions; no microphone capture outside a user-authorized session; no private media plaintext at relay/backend when E2EE is claimed. These are targets, not guarantees.
 
 ## MVP acceptance criteria
-1. Two independent Android devices authenticate and exchange live direct PTT audio.
-2. Users can search/add contacts, manage requests, favorites and blocking, and start a direct session.
-3. Recent Chirps accurately records session metadata and outcomes, supports reconnect and deletion, and never records audio by default.
-4. Signature Chirp invitations notify the intended recipient with requester identity and Accept/Decline/Ignore actions; acceptance is explicit and never starts microphone capture by itself.
-2. Speaking floor is server-authoritative and concurrent requests are handled correctly.
-3. Users create/join channels and exchange audio with authorized members.
-4. Private party invitations and membership revocation work.
-5. Unauthorized users cannot subscribe to protected media.
-6. Private media encryption and key lifecycle are implemented and reviewed before any E2EE claim.
-7. Background behavior complies with Android permissions and service requirements.
-8. Purchases are verified by the backend.
-9. The CHIRP Orb renders all defined states, supports TalkBack and reduced motion, and does not interfere with immediate PTT stop/release.
-10. Automated tests, release builds and deployment documentation pass.
+1. Users can register/sign in with email, Google, Facebook or Telegram; the backend validates provider identities and issues CHIRP sessions.
+2. Users can securely link/unlink providers without duplicate accounts or changing their permanent Chirp Number.
+3. New accounts receive a permanent unique Chirp Number; profile fields and visibility controls work as specified.
+4. Users can view their created/administered channels and owned Chirp Codes subject to privacy rules.
+5. Two independent Android devices authenticate and exchange live direct PTT audio.
+6. Users can search/add contacts, manage requests, favorites and blocking, and start a direct session.
+7. Recent Chirps accurately records session metadata and outcomes, supports reconnect and deletion, and never records audio by default.
+8. Signature Chirp invitations notify the intended recipient with requester identity and Accept/Decline/Ignore actions; acceptance is explicit and never starts microphone capture by itself.
+9. Speaking floor is server-authoritative and concurrent requests are handled correctly.
+10. Users create/join channels and exchange audio with authorized members.
+11. Private party invitations and membership revocation work.
+12. Unauthorized users cannot subscribe to protected media.
+13. Private media encryption and key lifecycle are implemented and reviewed before any E2EE claim.
+14. Background behavior complies with Android permissions and service requirements.
+15. Purchases are verified by the backend.
+16. The CHIRP Orb renders all defined states, supports TalkBack and reduced motion, and does not interfere with immediate PTT stop/release.
+17. Automated tests, release builds and deployment documentation pass.
