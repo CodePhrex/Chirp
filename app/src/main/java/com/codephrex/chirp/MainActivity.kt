@@ -24,9 +24,12 @@ private val ChirpColors = darkColorScheme(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val isTelegramCallback = intent?.data?.let {
+            it.scheme == "chirp" && it.host == "auth" && it.path == "/telegram/callback"
+        } == true
         setContent {
             ChirpTheme {
-                ChirpHomeScreen()
+                ChirpHomeScreen(openAccountOnStart = isTelegramCallback)
             }
         }
         ChirpTelegramLoginBridge.handleIntent(this, intent)
