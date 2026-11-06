@@ -39,7 +39,6 @@ val userBarDestinations = listOf(
 @Composable
 fun ChirpUserBarMenu(
     nationalityFlag: String?,
-    homeCountryFlag: String?,
     onDestination: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -57,7 +56,7 @@ fun ChirpUserBarMenu(
                 Column {
                     Text("MY CHIRP", color = Color(0xFFF5F7FA), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                     Text(
-                        listOfNotNull(nationalityFlag, homeCountryFlag).joinToString("  ").ifBlank { "Account & more  ▾" },
+                        nationalityFlag ?: "Account & more  ▾",
                         color = Color(0xFF65DDF2),
                         style = MaterialTheme.typography.labelSmall
                     )

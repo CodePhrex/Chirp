@@ -117,13 +117,9 @@ fun CountryPickerDialog(
 @Composable
 fun ChirpProfileFlagsScreen(
     nationality: ChirpCountry?,
-    homeCountry: ChirpCountry?,
     showNationality: Boolean,
-    showHomeCountry: Boolean,
     onNationalityChange: (ChirpCountry?) -> Unit,
-    onHomeCountryChange: (ChirpCountry?) -> Unit,
     onShowNationalityChange: (Boolean) -> Unit,
-    onShowHomeCountryChange: (Boolean) -> Unit,
     displayName: String,
     onDisplayNameChange: (String) -> Unit,
     bio: String,
@@ -137,7 +133,6 @@ fun ChirpProfileFlagsScreen(
     onBack: () -> Unit
 ) {
     var pickingNationality by remember { mutableStateOf(false) }
-    var pickingHome by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier.fillMaxWidth().padding(22.dp),
@@ -158,7 +153,7 @@ fun ChirpProfileFlagsScreen(
             onPublishMind = onPublishMind
         )
         Text(
-            "Choose the flags you want others to see. These are optional and self-declared.",
+            "Choose the nationality flag you want others to see. This is optional and self-declared.",
             color = Color(0xFF94A3B8),
             style = MaterialTheme.typography.bodyMedium
         )
@@ -172,15 +167,6 @@ fun ChirpProfileFlagsScreen(
             onVisibilityChange = onShowNationalityChange,
             onClear = { onNationalityChange(null) }
         )
-        CountryChoiceCard(
-            title = "Home country",
-            description = "The country you consider home.",
-            country = homeCountry,
-            visible = showHomeCountry,
-            onChoose = { pickingHome = true },
-            onVisibilityChange = onShowHomeCountryChange,
-            onClear = { onHomeCountryChange(null) }
-        )
         Text(
             "Your selections are not verified citizenship or residence information. CHIRP does not infer them from your location.",
             color = Color(0xFF71839C),
@@ -192,12 +178,6 @@ fun ChirpProfileFlagsScreen(
         CountryPickerDialog("Choose nationality", nationality?.code, { pickingNationality = false }) {
             onNationalityChange(it)
             pickingNationality = false
-        }
-    }
-    if (pickingHome) {
-        CountryPickerDialog("Choose home country", homeCountry?.code, { pickingHome = false }) {
-            onHomeCountryChange(it)
-            pickingHome = false
         }
     }
 }

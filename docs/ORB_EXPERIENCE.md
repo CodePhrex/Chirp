@@ -190,3 +190,12 @@ CHIRP supports an extensible Orb family. Water / Liquid Drop remains the default
 4. Reduced-motion, TalkBack descriptions and contact customization continue to work.
 5. Unknown persisted style IDs fall back to Water / Liquid Drop without data loss.
 6. CI and screenshot review must verify all six categories before the category renderer is considered production-complete.
+
+
+## Signature Orb visibility and profile simplification (2026-11-06)
+
+- The Water / Liquid Drop signature is the unconditional home-screen fallback, including when no contact is selected.
+- The droplet occupies a larger share of its home-screen canvas, with a brighter refractive shoulder, stronger specular highlight and a more legible cobalt depth gradient.
+- Contact-selected Orb variants remain supported; Liquid Drop is the default when the saved style is absent or invalid.
+- Profile identity uses one optional self-declared nationality flag. The redundant Home Country field has been removed from the profile editor and user bar. Existing stored home-country preferences are ignored; they do not affect the retained nationality value.
+- Visual acceptance requires a clearly visible asymmetrical droplet at idle on a clean dark background, without requiring a selected contact, plus distinct transmit/receive/connecting states.

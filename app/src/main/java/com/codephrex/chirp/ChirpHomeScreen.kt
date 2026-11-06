@@ -98,13 +98,7 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
             chirpCountries.firstOrNull { it.code == code }
         })
     }
-    var homeCountry by remember {
-        mutableStateOf(profilePrefs.getString("home_country_code", null)?.let { code ->
-            chirpCountries.firstOrNull { it.code == code }
-        })
-    }
     var showNationality by remember { mutableStateOf(profilePrefs.getBoolean("show_nationality", true)) }
-    var showHomeCountry by remember { mutableStateOf(profilePrefs.getBoolean("show_home_country", true)) }
     var profileDisplayName by remember { mutableStateOf(profilePrefs.getString("profile_display_name", "") ?: "") }
     var profileBio by remember { mutableStateOf(profilePrefs.getString("profile_bio", "") ?: "") }
     var activityStatus by remember { mutableStateOf(profilePrefs.getString("activity_status", "Available") ?: "Available") }
@@ -280,24 +274,14 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
         ) {
             ChirpProfileFlagsScreen(
                 nationality = nationality,
-                homeCountry = homeCountry,
                 showNationality = showNationality,
-                showHomeCountry = showHomeCountry,
                 onNationalityChange = {
                     nationality = it
                     profilePrefs.edit().putString("nationality_code", it?.code).apply()
                 },
-                onHomeCountryChange = {
-                    homeCountry = it
-                    profilePrefs.edit().putString("home_country_code", it?.code).apply()
-                },
                 onShowNationalityChange = {
                     showNationality = it
                     profilePrefs.edit().putBoolean("show_nationality", it).apply()
-                },
-                onShowHomeCountryChange = {
-                    showHomeCountry = it
-                    profilePrefs.edit().putBoolean("show_home_country", it).apply()
                 },
                 displayName = profileDisplayName,
                 onDisplayNameChange = {
@@ -365,7 +349,6 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                 }
                 ChirpUserBarMenu(
                     nationalityFlag = nationality?.takeIf { showNationality }?.flag,
-                    homeCountryFlag = homeCountry?.takeIf { showHomeCountry }?.flag,
                     onDestination = { destination ->
                         if (destination == "Profile") selectedTab = "Profile"
                         else activeUserBarDestination = destination
@@ -374,7 +357,7 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
             }
         }
 
-        Spacer(Modifier.height(34.dp))
+        Spacer(Modifier.height(22.dp))
         Text(
             "Your voice.\nYour circle.",
             color = Color(0xFFF5F7FA),
@@ -390,9 +373,9 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
             fontSize = 14.sp
         )
 
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(12.dp))
         Box(
-            modifier = Modifier.fillMaxWidth().height(270.dp),
+            modifier = Modifier.fillMaxWidth().height(350.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -407,46 +390,17 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
                 targetState = selectedContact,
                 label = "contact-orb-focus"
             ) { focused ->
-                val focusedImage = remember(focused?.photoUri) {
-                    focused?.photoUri?.let { raw ->
-                        runCatching {
-                            val uri = Uri.parse(raw)
-                            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                            val sample = maxOf(1, maxOf(bounds.outWidth, bounds.outHeight) / 768)
-                            val options = BitmapFactory.Options().apply { inSampleSize = sample }
-                            context.contentResolver.openInputStream(uri)?.use { stream ->
-                                BitmapFactory.decodeStream(stream, null, options)?.asImageBitmap()
-                            }
-                        }.getOrNull()
-                    }
-                }
-                val wallpaperBitmap = remember(focused?.wallpaperUri) {
-                    focused?.wallpaperUri?.let { raw ->
-                        runCatching {
-                            context.contentResolver.openInputStream(Uri.parse(raw))?.use { stream ->
-                                BitmapFactory.decodeStream(stream)?.asImageBitmap()
-                            }
-                        }.getOrNull()
-                    }
-                }
-                if (wallpaperBitmap != null) {
-                    Image(
-                        bitmap = wallpaperBitmap,
-                        contentDescription = "Selected Orb backdrop",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp))
-                    )
-                    Box(Modifier.fillMaxSize().background(Color(0x99030B18), RoundedCornerShape(28.dp)))
-                }
                 ChirpOrb(
                     state = selectedState,
                     reduceMotion = reduceMotion,
-                    diameter = (focused?.orbSizeDp ?: 236f).dp,
-                    contactPortrait = focusedImage,
+                    // Home is the CHIRP brand stage: always render the approved
+                    // cobalt/cyan Liquid Drop. Per-contact styles remain selectable
+                    // in contact customization, but never replace the signature mark.
+                    diameter = 300.dp,
+                    contactPortrait = null,
                     focusedContactName = focused?.name,
-                    orbColor = Color(focused?.orbColor ?: 0xFF45D8F2L),
-                    style = OrbStyle.fromId(focused?.orbStyleId),
+                    orbColor = Color(0xFF45D8F2),
+                    style = OrbStyle.LIQUID_DROP,
                     onClick = { promptExpanded = !promptExpanded }
                 )
             }
