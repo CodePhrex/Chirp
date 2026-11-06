@@ -10,6 +10,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -21,9 +22,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
+import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
@@ -256,17 +261,62 @@ fun ChirpHomeScreen() {
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         contacts.forEach { contact ->
-                            AssistChip(
-                                onClick = {
+                            val thumbnail = remember(contact.photoUri) {
+                                contact.photoUri?.let { raw ->
+                                    runCatching {
+                                        val uri = Uri.parse(raw)
+                                        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                                        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+                                        val sample = maxOf(1, maxOf(bounds.outWidth, bounds.outHeight) / 160)
+                                        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+                                        context.contentResolver.openInputStream(uri)?.use { stream ->
+                                            BitmapFactory.decodeStream(stream, null, options)?.asImageBitmap()
+                                        }
+                                    }.getOrNull()
+                                }
+                            }
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.clickable {
                                     selectedContactId = contact.id
                                     profilePrefs.edit().putString("selected_contact_id", contact.id).apply()
-                                },
-                                label = { Text(contact.name) },
-                                colors = AssistChipDefaults.assistChipColors(
-                                    containerColor = if (selectedContactId == contact.id) Color(0xFF17415B) else Color(0xFF172235),
-                                    labelColor = Color(0xFFE4F5FA)
-                                )
-                            )
+                                }
+                            ) {
+                                if (thumbnail != null) {
+                                    Image(
+                                        bitmap = thumbnail,
+                                        contentDescription = "${contact.name} profile photo",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(58.dp)
+                                            .clip(CircleShape)
+                                            .border(
+                                                width = if (selectedContactId == contact.id) 2.5.dp else 1.dp,
+                                                color = if (selectedContactId == contact.id) Color(0xFF45D8F2) else Color(0xFF40516A),
+                                                shape = CircleShape
+                                            )
+                                    )
+                                } else {
+                                    Surface(
+                                        modifier = Modifier
+                                            .size(58.dp)
+                                            .clip(CircleShape)
+                                            .border(
+                                                width = if (selectedContactId == contact.id) 2.5.dp else 1.dp,
+                                                color = if (selectedContactId == contact.id) Color(0xFF45D8F2) else Color(0xFF40516A),
+                                                shape = CircleShape
+                                            ),
+                                        color = Color(0xFF1A2C43),
+                                        shape = CircleShape
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(contact.name.take(1).uppercase(), color = Color(0xFFE4F5FA), fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(5.dp))
+                                Text(contact.name, color = Color(0xFFCAD7E6), fontSize = 10.sp, maxLines = 1)
+                            }
                         }
                     }
                 } else {
