@@ -108,6 +108,7 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
     var showNationality by remember { mutableStateOf(profilePrefs.getBoolean("show_nationality", true)) }
     var profileDisplayName by remember { mutableStateOf(profilePrefs.getString("profile_display_name", "") ?: "") }
     var profileBio by remember { mutableStateOf(profilePrefs.getString("profile_bio", "") ?: "") }
+    var profilePhotoUri by remember { mutableStateOf(profilePrefs.getString("profile_photo_uri", null)) }
     var activityStatus by remember { mutableStateOf(profilePrefs.getString("activity_status", "Available") ?: "Available") }
     var mindDraft by remember { mutableStateOf("") }
     var mindUpdate by remember { mutableStateOf(profilePrefs.getString("mind_update", "") ?: "") }
@@ -191,7 +192,34 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
         return
     }
 
+    val profilePhotoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            profilePhotoUri = uri.toString()
+            profilePrefs.edit().putString("profile_photo_uri", profilePhotoUri).apply()
+        }
+    }
+
     Scaffold(
+        topBar = {
+            ChirpTopNavigationBar(
+                profilePhotoUri = profilePhotoUri,
+                displayName = profileDisplayName,
+                onAvatarClick = { selectedTab = "Profile" },
+                onEditProfile = { selectedTab = "Profile" },
+                onDestination = { destination ->
+                    if (destination == "Profile" || destination == "Edit profile") selectedTab = "Profile"
+                    else activeUserBarDestination = destination
+                },
+                onChangePhoto = {
+                    profilePhotoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
+            )
+        },
         bottomBar = {
             NavigationBar(containerColor = Color(0xFF050B16), contentColor = Color(0xFF5BDDF8)) {
                 NavigationBarItem(
@@ -351,42 +379,7 @@ fun ChirpHomeScreen(openAccountOnStart: Boolean = false) {
             .padding(horizontal = 22.dp, vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth().border(1.dp, Color(0xFF1D5A83), RoundedCornerShape(20.dp)),
-            color = Color(0xCC0A1A2D),
-            shape = RoundedCornerShape(20.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 13.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(
-                        "CHIRP",
-                        color = Color(0xFFF5FBFF),
-                        fontSize = 25.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 3.5.sp
-                    )
-                    Text(
-                        "INSTANTLY CONNECTED",
-                        color = Color(0xFF62DFFF),
-                        fontSize = 9.sp,
-                        letterSpacing = 2.sp
-                    )
-                }
-                ChirpUserBarMenu(
-                    nationalityFlag = nationality?.takeIf { showNationality }?.flag,
-                    onDestination = { destination ->
-                        if (destination == "Profile") selectedTab = "Profile"
-                        else activeUserBarDestination = destination
-                    }
-                )
-            }
-        }
-
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             "Your voice.\nYour circle.",
             color = Color(0xFFF5F7FA),
