@@ -65,3 +65,16 @@ Acceptance: critical defects resolved; privacy/security claims match implementat
 
 ## Change management
 Keep phases in small PRs. Each PR states scope, tests, limitations, migration impacts and documentation updates. Tag releases only after release workflow and acceptance checks pass.
+
+
+## G6a — Premium profiles, animated expression and broadcasting
+Deliver Plus/Pro profile editors and curated layouts; licensed/approved profile assets; animated emoji/reaction packs; Pro custom animated emoji authoring and upload pipeline; server-authoritative entitlements; preview/reset/visibility controls; reduced-motion/static fallbacks; media validation and moderation.
+
+Deliver multi-listener live broadcast sessions with broadcaster/listener roles, server-authoritative broadcast floor, audience authorization, moderator controls, capacity quotas, visible live indicators, block/report and operational metrics. Distinguish broadcasts from multi-speaker parties. No recording by default.
+
+Acceptance: profile and emoji capabilities are tier-gated server-side; unsafe/oversized/unsupported uploads are rejected; accessibility and reduced-motion fallbacks work; broadcasts enforce audience and speaker roles, authorization, moderation and tested capacity; no recipient microphone starts automatically.
+
+## G6b — Location-aware regions and Chirp Blast
+Deliver opt-in approximate region suggestions and membership using coarse location/geospatial aggregation plus user-selected regions and preferences. Include region size, categories/interests, active/quiet hours, manual edit/pause/disable and permission-denied fallback. Deliver one-way user-initiated regional voice/text-audio Chirp Blasts with audience preview, server-side eligibility, recipient opt-out, block/mute exclusions, rate limits, cooldowns, duration/audience caps, reporting and moderation. Never expose precise recipient location or presence to senders; do not build individual tracking or sensitive-category targeting. Avoid background location unless separately justified, disclosed and policy-compliant. Clearly label sponsored/service broadcasts. This is not an emergency alert service.
+
+Acceptance: permission and consent flows are tested; recipients can opt out and manage preferences; region membership does not expose precise location; delivery excludes opted-out/blocked/muted users; flood/spam simulations validate rate controls; location retention/deletion and disclosures are documented; manual-region operation works without location permission; blasts never open a recipient microphone.
