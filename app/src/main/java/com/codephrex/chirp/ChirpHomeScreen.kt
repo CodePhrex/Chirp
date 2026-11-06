@@ -433,13 +433,13 @@ fun ChirpHomeScreen() {
         )
         Spacer(Modifier.height(12.dp))
         Button(
-            enabled = !connectionPreviewRunning && !reduceMotion,
+            enabled = !connectionPreviewRunning,
             onClick = {
                 scope.launch {
                     connectionPreviewRunning = true
                     OrbState.connectionSequence.forEach { stage ->
                         selectedState = stage
-                        delay(850)
+                        delay(if (stage == OrbState.COMPLETED) 1_250 else 850)
                     }
                     selectedState = OrbState.CONNECTED
                     connectionPreviewRunning = false
