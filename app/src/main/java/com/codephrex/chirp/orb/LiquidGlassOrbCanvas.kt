@@ -3,6 +3,7 @@ package com.codephrex.chirp.orb
 import android.graphics.Paint
 import android.os.Build
 import android.graphics.RuntimeShader
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -11,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 internal fun LiquidGlassOrbCanvas(
     modifier: Modifier, accent: Color, time: Float, flow: Float,
