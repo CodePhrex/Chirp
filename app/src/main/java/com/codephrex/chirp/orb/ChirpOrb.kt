@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import kotlin.math.sin
 
 /**
  * CHIRP Signature Orb v2: one silhouette, one surface, one render pass.
@@ -103,10 +102,10 @@ fun ChirpOrb(
     ) {
         Canvas(Modifier.size(diameter)) {
             val c = Offset(size.width * 0.5f, size.height * 0.51f)
-            val r = size.minDimension * 0.365f
+            val r = minOf(size.width, size.height) * 0.365f
             val bend = (tx - rx) * motion
             val stretch = 1f + activity * 0.085f + breathe * 0.028f
-            val side = bend * 0.15f + drift * 0.026f
+            val side = bend * 0.21f + drift * 0.035f
             val tip = Offset(c.x + r * side * 1.2f, c.y - r * 1.26f * stretch)
 
             // Deliberately asymmetric tear-drop contour: NOT a circle with a top notch.
@@ -138,8 +137,8 @@ fun ChirpOrb(
             drawPath(
                 body,
                 Brush.linearGradient(
-                    listOf(Color(0xFFBDF7FF), Color(0xFF257BB6),
-                        Color(0xFF071F4A), Color(0xFF020C25)),
+                    listOf(Color(0xFFBDF7FF).copy(alpha = 0.88f), Color(0xFF16629E),
+                        Color(0xFF041A46), Color(0xFF01091F)),
                     start = Offset(c.x - r * 0.85f, c.y - r * 1.10f),
                     end = Offset(c.x + r * 0.84f, c.y + r * 0.95f)
                 )
@@ -167,27 +166,48 @@ fun ChirpOrb(
                     ), radius = r * 1.13f,
                     center = Offset(c.x + r * 0.48f, c.y + r * 0.49f)
                 )
-                // Curved internal caustic currents: translucent, not decorative waves.
+                // Refractive lens volumes replace the former three illustrated bands.
+                // Soft overlapping optical pockets change position with state and drift.
                 repeat(3) { i ->
-                    val y = c.y + r * (-0.35f + i * 0.33f + drift * 0.07f)
-                    val current = Path().apply {
-                        moveTo(c.x - r * 0.94f, y)
-                        cubicTo(c.x - r * 0.24f, y - r * (0.32f + activity * 0.13f),
-                            c.x + r * 0.25f, y + r * 0.25f,
-                            c.x + r * 0.91f, y - r * 0.15f)
-                    }
-                    drawPath(
-                        current,
-                        Brush.linearGradient(
-                            listOf(Color.Transparent,
-                                accent.copy(alpha = 0.10f + activity * 0.11f),
-                                Color(0xFFB9F8FF).copy(alpha = 0.21f),
-                                Color.Transparent),
-                            start = Offset(c.x - r, y), end = Offset(c.x + r, y)
+                    val shift = drift * r * (0.04f + i * 0.012f)
+                    val x = c.x + r * (-0.38f + i * 0.31f) + shift
+                    val y = c.y + r * (0.06f + i * 0.18f - activity * 0.12f)
+                    val radius = r * (0.66f - i * 0.09f)
+                    drawCircle(
+                        Brush.radialGradient(
+                            listOf(
+                                Color(0xFF78E9FF).copy(alpha = 0.10f + activity * 0.08f),
+                                Color(0xFF0879C2).copy(alpha = 0.045f),
+                                Color.Transparent
+                            ),
+                            center = Offset(x, y), radius = radius
                         ),
-                        style = Stroke(width = (8f + i * 3f).dp.toPx())
+                        radius = radius, center = Offset(x, y)
                     )
                 }
+                // Narrow curved caustic, fading into the glass instead of reading
+                // as a thick horizontal line painted on the surface.
+                val caustic = Path().apply {
+                    moveTo(c.x - r * 0.73f, c.y + r * (0.31f + drift * 0.04f))
+                    cubicTo(
+                        c.x - r * 0.16f, c.y + r * (0.03f - activity * 0.12f),
+                        c.x + r * 0.21f, c.y + r * (0.63f + activity * 0.08f),
+                        c.x + r * 0.76f, c.y + r * 0.21f
+                    )
+                }
+                drawPath(
+                    caustic,
+                    Brush.linearGradient(
+                        listOf(
+                            Color.Transparent,
+                            Color(0xFFB9F8FF).copy(alpha = 0.17f + activity * 0.16f),
+                            Color.Transparent
+                        ),
+                        start = Offset(c.x - r * 0.75f, c.y),
+                        end = Offset(c.x + r * 0.75f, c.y + r * 0.5f)
+                    ),
+                    style = Stroke(width = 2.2.dp.toPx())
+                )
                 val reflection = Path().apply {
                     moveTo(c.x - r * 0.72f, c.y - r * 0.13f)
                     cubicTo(c.x - r * 0.76f, c.y - r * 0.79f,
