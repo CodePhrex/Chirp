@@ -85,7 +85,7 @@ fun ChirpChannelsScreen(context: Context, selectedChannel: String, onSelectChann
     val prefs = remember { context.getSharedPreferences("chirp_channels", Context.MODE_PRIVATE) }
     var channels by remember {
         mutableStateOf(runCatching {
-            val a=JSONArray(prefs.getString("channels", "[\\"General\\"]"))
+            val a = JSONArray(prefs.getString("channels", "[\"General\"]"))
             List(a.length()){a.getString(it)}
         }.getOrDefault(listOf("General")))
     }
