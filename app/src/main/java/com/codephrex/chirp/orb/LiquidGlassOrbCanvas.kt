@@ -53,68 +53,66 @@ uniform float glow;
 uniform float deform;
 uniform float4 accent;
 
-float hash(float2 p) {
-    p = fract(p * float2(123.34, 345.45));
-    p += dot(p, p + 34.345);
-    return fract(p.x * p.y);
+float hash21(float2 p) {
+    p=fract(p*float2(123.34,345.45));
+    p+=dot(p,p+34.345);
+    return fract(p.x*p.y);
 }
-float noise(float2 p) {
-    float2 i = floor(p), f = fract(p);
-    f = f*f*(3.0-2.0*f);
-    return mix(mix(hash(i),hash(i+float2(1.0,0.0)),f.x),
-               mix(hash(i+float2(0.0,1.0)),hash(i+float2(1.0,1.0)),f.x),f.y);
+float noise21(float2 p) {
+    float2 i=floor(p),f=fract(p);
+    f=f*f*(3.0-2.0*f);
+    return mix(mix(hash21(i),hash21(i+float2(1.0,0.0)),f.x),
+               mix(hash21(i+float2(0.0,1.0)),hash21(i+float2(1.0,1.0)),f.x),f.y);
 }
 half4 main(float2 frag) {
-    float scale = min(resolution.x,resolution.y);
-    float2 p = (frag - resolution*0.5)/scale;
-    p.y += 0.008;
-    float energy = clamp(tx+rx,0.0,1.0);
-    float t = time;
-    // Polar tear-drop profile: pointed apex, round belly, elastic left/right contour.
-    float a = atan(p.y,p.x);
-    float top = max(-sin(a),0.0);
-    float bottom = max(sin(a),0.0);
-    float taper = pow(top,3.0);
-    float radius = 0.365*(1.0-0.25*taper+0.045*bottom);
-    float contour = sin(a*3.0+t*1.3+flow)*0.009
-                  + sin(a*5.0-t*1.7)*0.004
-                  + sin(a*2.0+t*2.1)*energy*0.020;
-    radius += contour*deform + (tx-rx)*0.045*cos(a)*deform;
-    radius += connecting*0.007*sin(a*4.0+t);
-    float rr = length(p);
-    float sd = rr-radius;
-    float aa = 1.5/scale;
-    float body = 1.0-smoothstep(-aa,aa,sd);
-    float2 q = p / max(radius,0.001);
-    float depth = sqrt(max(0.0,1.0-dot(q,q)*0.76));
-    float3 normal = normalize(float3(q.x*0.82,q.y*0.82,depth));
-    float3 light = normalize(float3(-0.55,-0.72,0.85));
-    float fresnel = pow(1.0-max(dot(normal,float3(0.0,0.0,1.0)),0.0),2.4);
-    float diffuse = max(dot(normal,light),0.0);
-    float spec = pow(max(dot(reflect(-light,normal),float3(0.0,0.0,1.0)),0.0),38.0);
-    float spec2 = pow(max(dot(reflect(-normalize(float3(0.85,-0.2,0.8)),normal),
-                         float3(0.0,0.0,1.0)),0.0),65.0);
-    float n = noise(q*5.0+float2(t*0.22,-t*0.15));
-    float2 lens = q + float2(0.10*sin(q.y*6.0+t),0.06*cos(q.x*7.0-t));
-    float caustic = pow(max(sin(lens.x*13.0+lens.y*8.0+t*1.7),0.0),12.0);
-    float caustic2 = pow(max(sin(lens.y*16.0-lens.x*5.0-t*1.2),0.0),16.0);
-    float3 deep = float3(0.005,0.018,0.075);
-    float3 blue = float3(0.012,0.19,0.54);
-    float3 cyan = float3(0.05,0.72,1.0);
-    float3 col = mix(deep,blue,clamp(0.22+diffuse*0.58+n*0.12,0.0,1.0));
-    col += cyan*(caustic*0.21+caustic2*0.14)*(0.5+0.5*depth);
-    col += float3(0.76,0.94,1.0)*spec*1.9;
-    col += float3(0.42,0.85,1.0)*spec2*0.85;
-    col += cyan*fresnel*(0.65+0.24*glow);
-    col += accent.rgb*fresnel*0.28;
-    col += float3(0.02,0.14,0.35)*depth*0.32;
-    // Dark optical core and bright curved sidewalls, without painted wave bands.
-    col *= 0.68+0.32*diffuse;
-    float rim = exp(-abs(sd)*scale*0.025);
-    col += cyan*rim*(0.22+0.16*glow);
-    float halo = exp(-max(sd,0.0)*scale*0.043)*0.12*glow;
-    float3 outside = cyan*halo;
-    float alpha = clamp(body+halo*0.45,0.0,1.0);
-    return half4(half3(mix(outside,col,body)),half(alpha));
+    float scale=min(resolution.x,resolution.y);
+    float2 p=(frag-resolution*0.5)/scale;
+    float t=time;
+    float energy=clamp(tx+rx,0.0,1.0);
+    float a=atan(p.y,p.x);
+    float rr=length(p);
+    // Spherical at rest; voice-driven elastic surface displacement.
+    // Keep deformation zero in idle/reduced-motion, never flatten the apex.
+    float wobble=(sin(a*3.0+t*1.4+flow)*0.022
+                +sin(a*5.0-t*1.7)*0.014
+                +sin(a*7.0+t*0.9)*0.008)*energy*deform;
+    float asym=(tx-rx)*0.030*cos(a*2.0+t)*deform;
+    float radius=0.355+wobble+asym+connecting*0.008*sin(a*4.0+t)*deform;
+    float sd=rr-radius;
+    float aa=1.6/scale;
+    float body=1.0-smoothstep(-aa,aa,sd);
+    float2 q=p/max(radius,0.001);
+    float3 normal=normalize(float3(q.x*0.92,q.y*0.92,sqrt(max(0.015,1.0-dot(q,q)*0.84))));
+    float3 view=float3(0.0,0.0,1.0);
+    float3 key=normalize(float3(-0.55,-0.72,0.95));
+    float3 fill=normalize(float3(0.82,0.30,0.72));
+    float fresnel=pow(1.0-clamp(dot(normal,view),0.0,1.0),3.0);
+    float spec=pow(max(dot(reflect(-key,normal),view),0.0),48.0);
+    float spec2=pow(max(dot(reflect(-fill,normal),view),0.0),85.0);
+    float light=max(dot(normal,key),0.0);
+    // Curved, refracted optical bands, deliberately not a square grid.
+    float2 lens=q+float2(0.13*sin(q.y*4.0+t*0.7),0.11*cos(q.x*5.0-t*0.6));
+    float curl=sin(lens.x*8.0+sin(lens.y*4.5+t)*2.4+t*0.6);
+    float fold=sin(lens.y*9.0+sin(lens.x*5.0-t)*2.0-t*0.8);
+    float caustic=pow(max(curl,0.0),18.0)*0.13
+                 +pow(max(fold,0.0),22.0)*0.09;
+    float n=noise21(q*4.0+float2(t*0.12,-t*0.08));
+    float3 deep=float3(0.003,0.012,0.062);
+    float3 cobalt=float3(0.007,0.11,0.36);
+    float3 cyan=float3(0.025,0.76,1.0);
+    float3 col=mix(deep,cobalt,clamp(0.17+light*0.44+n*0.08,0.0,1.0));
+    col+=cyan*caustic*(0.5+energy*0.5);
+    col+=float3(0.76,0.95,1.0)*spec*1.55;
+    col+=float3(0.26,0.79,1.0)*spec2*0.65;
+    col+=cyan*fresnel*(0.85+glow*0.27);
+    col+=accent.rgb*fresnel*0.23;
+    // A broad crescent of transmitted light near the bottom of the sphere.
+    float crescent=exp(-pow((q.y-0.67-0.08*sin(q.x*3.0+t*0.3))*8.0,2.0));
+    col+=cyan*crescent*0.19;
+    float rim=exp(-abs(sd)*scale*0.036);
+    col+=cyan*rim*(0.28+glow*0.17);
+    float halo=exp(-max(sd,0.0)*scale*0.052)*0.10*glow;
+    float alpha=clamp(body+halo*0.35,0.0,1.0);
+    return half4(half3(mix(cyan*halo,col,body)),half(alpha));
 }
 """
