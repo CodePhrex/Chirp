@@ -11,6 +11,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 data class UserBarDestination(val title: String, val subtitle: String, val icon: String)
 
@@ -195,7 +198,7 @@ fun ChirpTopNavigationBar(
                 modifier = Modifier.size(46.dp)
             ) {
                 if (avatar != null) {
-                    Image(bitmap = avatar, contentDescription = "Edit profile photo", modifier = Modifier.fillMaxWidth().clip(CircleShape), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                    Image(bitmap = avatar, contentDescription = "Edit profile photo", modifier = Modifier.fillMaxSize().clip(CircleShape), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
                 } else {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(0.dp),
