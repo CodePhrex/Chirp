@@ -40,6 +40,8 @@ internal fun LiquidGlassOrbCanvas(
     }
 }
 
+// AGSL runs on Android 13+. The shader owns BOTH the silhouette and glass material.
+// No vector droplet is drawn over or under this surface.
 private const val LIQUID_GLASS_AGSL = """
 uniform float2 resolution;
 uniform float time;
@@ -50,34 +52,69 @@ uniform float connecting;
 uniform float glow;
 uniform float deform;
 uniform float4 accent;
-float hash21(float2 p) {
- p=fract(p*float2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y);
+
+float hash(float2 p) {
+    p = fract(p * float2(123.34, 345.45));
+    p += dot(p, p + 34.345);
+    return fract(p.x * p.y);
 }
-float noise21(float2 p) {
- float2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
- return mix(mix(hash21(i),hash21(i+float2(1,0)),f.x),mix(hash21(i+float2(0,1)),hash21(i+float2(1,1)),f.x),f.y);
+float noise(float2 p) {
+    float2 i = floor(p), f = fract(p);
+    f = f*f*(3.0-2.0*f);
+    return mix(mix(hash(i),hash(i+float2(1.0,0.0)),f.x),
+               mix(hash(i+float2(0.0,1.0)),hash(i+float2(1.0,1.0)),f.x),f.y);
 }
 half4 main(float2 frag) {
- float2 p=(frag-resolution*0.5)/min(resolution.x,resolution.y);
- float t=time, energy=clamp(tx+rx,0.0,1.0), a=atan(p.y,p.x), r=length(p);
- float wave=sin(a*3.0+t*1.2+flow)*0.018+sin(a*5.0-t*0.8)*0.009+sin(a*2.0+t*1.8)*0.012*energy;
- float top=cos(a+1.5707963);
- float droplet=1.0-0.22*max(top,0.0)+0.035*max(-top,0.0);
- float radius=0.405*droplet+(wave+0.035*sin(a+1.2)+0.018*cos(a*2.0))*deform+(tx-rx)*0.075*deform*cos(a)+flow*0.012*deform*cos(a);
- radius+=0.018*connecting*sin(a*4.0-t*2.0);
- float d=r-radius, aa=1.5/min(resolution.x,resolution.y), body=1.0-smoothstep(-aa,aa,d);
- float n=noise21(p*8.0+float2(t*0.16,-t*0.11))*0.5+noise21(p*16.0)*0.22;
- float3 col=mix(float3(0.003,0.018,0.052),float3(0.008,0.10,0.27),smoothstep(0.02,0.43,r));
- col+=float3(0.015,0.22,0.43)*(0.15+0.12*n);
- float rim=exp(-abs(d)*125.0), fresnel=pow(clamp(r/0.42,0.0,1.0),3.0);
- float spec=exp(-((p.x+0.18)*(p.x+0.18)*34.0+(p.y+0.22)*(p.y+0.22)*85.0));
- float caustic=sin(p.y*29.0+sin(p.x*13.0+t)*2.0+t*1.5);
- float ribbon=exp(-abs(p.y-0.16*sin(p.x*8.0+t*0.7))*35.0);
- col+=float3(0.08,0.62,1.0)*rim*(0.72+0.6*glow);
- col+=float3(0.02,0.30,0.78)*fresnel*0.26+float3(0.72,0.94,1.0)*spec*1.35;
- col+=float3(0.02,0.34,0.58)*ribbon*(0.08+0.12*abs(caustic))+accent.rgb*rim*0.28;
- float halo=exp(-abs(r-0.45)*35.0)*0.18*glow;
- col+=float3(0.0,0.30,0.85)*halo;
- return half4(half3(col),half(clamp(body+halo*0.4,0.0,1.0)));
+    float scale = min(resolution.x,resolution.y);
+    float2 p = (frag - resolution*0.5)/scale;
+    p.y += 0.008;
+    float energy = clamp(tx+rx,0.0,1.0);
+    float t = time;
+    // Polar tear-drop profile: pointed apex, round belly, elastic left/right contour.
+    float a = atan(p.y,p.x);
+    float top = max(-sin(a),0.0);
+    float bottom = max(sin(a),0.0);
+    float taper = pow(top,3.0);
+    float radius = 0.365*(1.0-0.25*taper+0.045*bottom);
+    float contour = sin(a*3.0+t*1.3+flow)*0.009
+                  + sin(a*5.0-t*1.7)*0.004
+                  + sin(a*2.0+t*2.1)*energy*0.020;
+    radius += contour*deform + (tx-rx)*0.045*cos(a)*deform;
+    radius += connecting*0.007*sin(a*4.0+t);
+    float rr = length(p);
+    float sd = rr-radius;
+    float aa = 1.5/scale;
+    float body = 1.0-smoothstep(-aa,aa,sd);
+    float2 q = p / max(radius,0.001);
+    float depth = sqrt(max(0.0,1.0-dot(q,q)*0.76));
+    float3 normal = normalize(float3(q.x*0.82,q.y*0.82,depth));
+    float3 light = normalize(float3(-0.55,-0.72,0.85));
+    float fresnel = pow(1.0-max(dot(normal,float3(0.0,0.0,1.0)),0.0),2.4);
+    float diffuse = max(dot(normal,light),0.0);
+    float spec = pow(max(dot(reflect(-light,normal),float3(0.0,0.0,1.0)),0.0),38.0);
+    float spec2 = pow(max(dot(reflect(-normalize(float3(0.85,-0.2,0.8)),normal),
+                         float3(0.0,0.0,1.0)),0.0),65.0);
+    float n = noise(q*5.0+float2(t*0.22,-t*0.15));
+    float2 lens = q + float2(0.10*sin(q.y*6.0+t),0.06*cos(q.x*7.0-t));
+    float caustic = pow(max(sin(lens.x*13.0+lens.y*8.0+t*1.7),0.0),12.0);
+    float caustic2 = pow(max(sin(lens.y*16.0-lens.x*5.0-t*1.2),0.0),16.0);
+    float3 deep = float3(0.005,0.018,0.075);
+    float3 blue = float3(0.012,0.19,0.54);
+    float3 cyan = float3(0.05,0.72,1.0);
+    float3 col = mix(deep,blue,clamp(0.22+diffuse*0.58+n*0.12,0.0,1.0));
+    col += cyan*(caustic*0.21+caustic2*0.14)*(0.5+0.5*depth);
+    col += float3(0.76,0.94,1.0)*spec*1.9;
+    col += float3(0.42,0.85,1.0)*spec2*0.85;
+    col += cyan*fresnel*(0.65+0.24*glow);
+    col += accent.rgb*fresnel*0.28;
+    col += float3(0.02,0.14,0.35)*depth*0.32;
+    // Dark optical core and bright curved sidewalls, without painted wave bands.
+    col *= 0.68+0.32*diffuse;
+    float rim = exp(-abs(sd)*scale*0.025);
+    col += cyan*rim*(0.22+0.16*glow);
+    float halo = exp(-max(sd,0.0)*scale*0.043)*0.12*glow;
+    float3 outside = cyan*halo;
+    float alpha = clamp(body+halo*0.45,0.0,1.0);
+    return half4(half3(mix(outside,col,body)),half(alpha));
 }
 """
