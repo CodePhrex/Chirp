@@ -490,6 +490,7 @@ fun ChirpOrb(
             val glintX = cx + cos((drift * 0.72f + 0.45f).toDouble()).toFloat() * r * 0.48f
             val glintY = cy - r * (0.56f + phase * 0.025f)
             drawCircle(Color.White.copy(alpha = 0.78f), r * 0.027f, Offset(glintX, glintY))
+        }
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             LiquidGlassOrbCanvas(
                 modifier = Modifier.size(diameter),
@@ -503,7 +504,6 @@ fun ChirpOrb(
                 glow = 1f + energy,
                 deformation = 1f + energy
             )
-        }
         }
     }
 }
