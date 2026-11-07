@@ -245,16 +245,18 @@ fun ChirpOrb(
                 }
             }
 
+            // Single authoritative droplet surface on every supported Android version.
+            // No second full-frame shader may obscure this contour or the portrait.
             // Translucent cobalt volume with a bright refractive shoulder.
             drawPath(
                 body,
                 Brush.linearGradient(
                     colors = listOf(
-                        Color(0xFFB8F6FF).copy(alpha = 0.92f),
-                        Color(0xFF42C9F4).copy(alpha = 0.96f),
-                        Color(0xFF126DB5).copy(alpha = 0.98f),
-                        Color(0xFF06264F),
-                        Color(0xFF0A4D83)
+                        Color(0xFFE4FCFF).copy(alpha = 0.88f),
+                        Color(0xFF64DDF7).copy(alpha = 0.72f),
+                        Color(0xFF1266B0).copy(alpha = 0.84f),
+                        Color(0xFF041631).copy(alpha = 0.98f),
+                        Color(0xFF0B477B).copy(alpha = 0.90f)
                     ),
                     start = Offset(cx - r * 0.72f, cy - r * 1.10f),
                     end = Offset(cx + r * 0.88f, cy + r * 1.05f)
@@ -264,9 +266,9 @@ fun ChirpOrb(
                 body,
                 Brush.radialGradient(
                     colors = listOf(
-                        Color.White.copy(alpha = 0.30f),
-                        Color(0xFF67DFFF).copy(alpha = 0.16f),
-                        Color(0xFF00152F).copy(alpha = 0.72f)
+                        Color.White.copy(alpha = 0.38f),
+                        Color(0xFF67DFFF).copy(alpha = 0.10f),
+                        Color(0xFF00112B).copy(alpha = 0.82f)
                     ),
                     center = Offset(cx - r * 0.28f, cy - r * 0.38f),
                     radius = r * 1.55f
@@ -374,7 +376,7 @@ fun ChirpOrb(
                 moveTo(cx - r * 0.64f, cy - r * 0.26f)
                 cubicTo(cx - r * 0.52f, cy - r * 0.88f, cx + r * 0.04f, cy - r * 0.98f, cx + r * 0.43f, cy - r * 0.73f)
             }
-            drawPath(highlight, Color.White.copy(alpha = 0.94f), style = Stroke(width = 4.2.dp.toPx()))
+            drawPath(highlight, Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.82f), Color.Transparent), start = Offset(cx - r * 0.7f, cy - r * 0.6f), end = Offset(cx + r * 0.5f, cy - r * 0.8f)), style = Stroke(width = 2.4.dp.toPx()))
             val reflection = Path().apply {
                 moveTo(cx - r * 0.83f, cy + r * 0.10f)
                 cubicTo(cx - r * 0.88f, cy - r * 0.30f, cx - r * 0.72f, cy - r * 0.55f, cx - r * 0.48f, cy - r * 0.68f)
@@ -491,19 +493,6 @@ fun ChirpOrb(
             val glintY = cy - r * (0.56f + phase * 0.025f)
             drawCircle(Color.White.copy(alpha = 0.78f), r * 0.027f, Offset(glintX, glintY))
         }
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
-            LiquidGlassOrbCanvas(
-                modifier = Modifier.size(diameter),
-                accent = accent,
-                time = phase,
-                flow = drift,
-                transmit = transmit,
-                receive = receive,
-                connecting = connect,
-                reducedMotion = reduceMotion,
-                glow = 1f + energy,
-                deformation = 1f + energy
-            )
-        }
+
     }
 }
