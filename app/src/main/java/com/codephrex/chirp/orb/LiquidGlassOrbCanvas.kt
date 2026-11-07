@@ -1,6 +1,7 @@
 package com.codephrex.chirp.orb
 
 import android.graphics.Paint
+import android.os.Build
 import android.graphics.RuntimeShader
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
@@ -16,7 +17,7 @@ internal fun LiquidGlassOrbCanvas(
     transmit: Float, receive: Float, connecting: Float,
     reducedMotion: Boolean, glow: Float, deformation: Float
 ) {
-    val shader = remember { runCatching { RuntimeShader(LIQUID_GLASS_AGSL) }.getOrNull() }
+    val shader = remember { if (Build.VERSION.SDK_INT >= 33) runCatching { RuntimeShader(LIQUID_GLASS_AGSL) }.getOrNull() else null }
     Canvas(modifier) {
         val runtime = shader ?: return@Canvas
         val w = size.width
@@ -31,7 +32,7 @@ internal fun LiquidGlassOrbCanvas(
         runtime.setFloatUniform("deform", if (reducedMotion) 0f else deformation.coerceIn(0f, 2f))
         runtime.setFloatUniform("accent", accent.red, accent.green, accent.blue, accent.alpha)
         drawIntoCanvas { canvas ->
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = runtime }
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.shader = runtime }
             canvas.nativeCanvas.drawRect(0f, 0f, w, h, paint)
         }
     }
@@ -58,7 +59,9 @@ half4 main(float2 frag) {
  float2 p=(frag-resolution*0.5)/min(resolution.x,resolution.y);
  float t=time, energy=clamp(tx+rx,0.0,1.0), a=atan(p.y,p.x), r=length(p);
  float wave=sin(a*3.0+t*1.2+flow)*0.018+sin(a*5.0-t*0.8)*0.009+sin(a*2.0+t*1.8)*0.012*energy;
- float radius=0.405+(wave+0.035*sin(a+1.2)+0.018*cos(a*2.0))*deform+(tx-rx)*0.075*deform*cos(a)+flow*0.012*deform*cos(a);
+ float top=cos(a+1.5707963);
+ float droplet=1.0-0.22*max(top,0.0)+0.035*max(-top,0.0);
+ float radius=0.405*droplet+(wave+0.035*sin(a+1.2)+0.018*cos(a*2.0))*deform+(tx-rx)*0.075*deform*cos(a)+flow*0.012*deform*cos(a);
  radius+=0.018*connecting*sin(a*4.0-t*2.0);
  float d=r-radius, aa=1.5/min(resolution.x,resolution.y), body=1.0-smoothstep(-aa,aa,d);
  float n=noise21(p*8.0+float2(t*0.16,-t*0.11))*0.5+noise21(p*16.0)*0.22;
