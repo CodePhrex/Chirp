@@ -100,6 +100,24 @@ fun ChirpOrb(
                 liveRegion = LiveRegionMode.Polite
             }
     ) {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            style == OrbStyle.LIQUID_DROP && contactPortrait == null
+        ) {
+            // GPU renderer is the only droplet surface on supported devices.
+            // The Compose path below is retained for legacy devices and custom styles.
+            LiquidGlassOrbCanvas(
+                modifier = Modifier.size(diameter),
+                accent = accent,
+                time = clock,
+                flow = drift,
+                transmit = tx,
+                receive = rx,
+                connecting = link,
+                reducedMotion = reduceMotion,
+                glow = 1f + activity,
+                deformation = 1f
+            )
+        } else {
         Canvas(Modifier.size(diameter)) {
             val c = Offset(size.width * 0.5f, size.height * 0.51f)
             val r = minOf(size.width, size.height) * 0.365f
@@ -269,6 +287,7 @@ fun ChirpOrb(
                     style = Stroke(width = (1.2f + activity).dp.toPx())
                 )
             }
+        }
         }
     }
 }
