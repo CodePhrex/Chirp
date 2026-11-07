@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 
 /**
- * CHIRP Signature Orb v2: one silhouette, one surface, one render pass.
+ * CHIRP Signature Orb: spherical liquid-glass at rest, deformable during communication.
  * No full-frame RuntimeShader overlay; the shape, glass, portrait and reflections
  * all share the same clipping geometry on API 26+.
  *
@@ -122,25 +122,25 @@ fun ChirpOrb(
             val c = Offset(size.width * 0.5f, size.height * 0.51f)
             val r = minOf(size.width, size.height) * 0.365f
             val bend = (tx - rx) * motion
-            val stretch = 1f + activity * 0.085f + breathe * 0.028f
-            val side = bend * 0.21f + drift * 0.035f
-            val tip = Offset(c.x + r * side * 1.2f, c.y - r * 1.26f * stretch)
 
-            // Deliberately asymmetric tear-drop contour: NOT a circle with a top notch.
+            // The approved identity is a spherical liquid-glass Orb at rest.
+            // Both the GPU and legacy renderers share this resting silhouette.
             val body = Path().apply {
-                moveTo(tip.x, tip.y)
-                cubicTo(c.x + r * (0.27f + side), c.y - r * 1.09f,
-                    c.x + r * (0.84f + side), c.y - r * 0.55f,
-                    c.x + r * (0.96f + side), c.y - r * 0.03f)
-                cubicTo(c.x + r * (1.10f + side + activity * 0.05f), c.y + r * 0.58f,
-                    c.x + r * 0.48f, c.y + r * 1.07f,
-                    c.x - r * 0.10f + r * side, c.y + r * (1.04f + activity * 0.025f))
-                cubicTo(c.x - r * (0.86f - side), c.y + r * 1.00f,
-                    c.x - r * (1.10f - side), c.y + r * 0.37f,
-                    c.x - r * (0.91f - side), c.y - r * 0.19f)
-                cubicTo(c.x - r * 0.78f, c.y - r * 0.69f,
-                    c.x - r * 0.31f + r * side, c.y - r * 1.08f,
-                    tip.x, tip.y)
+                val deform = activity * motion
+                val sideShift = bend * r * 0.12f
+                moveTo(c.x + sideShift, c.y - r * (1f + deform * 0.035f))
+                cubicTo(c.x + r * (0.60f + deform * 0.08f), c.y - r * 1.02f,
+                    c.x + r * (1.02f + deform * 0.08f), c.y - r * 0.57f,
+                    c.x + r * (1f + deform * 0.035f), c.y)
+                cubicTo(c.x + r * (1.03f + deform * 0.06f), c.y + r * 0.60f,
+                    c.x + r * 0.56f, c.y + r * 1.03f,
+                    c.x + sideShift, c.y + r * (1f + deform * 0.04f))
+                cubicTo(c.x - r * 0.62f, c.y + r * 1.02f,
+                    c.x - r * (1.04f + deform * 0.05f), c.y + r * 0.53f,
+                    c.x - r * (1f + deform * 0.04f), c.y)
+                cubicTo(c.x - r * 1.02f, c.y - r * 0.58f,
+                    c.x - r * 0.55f, c.y - r * 1.02f,
+                    c.x + sideShift, c.y - r * (1f + deform * 0.035f))
                 close()
             }
 
