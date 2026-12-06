@@ -1,0 +1,120 @@
+name: Publish CHIRP debug APK
+
+on:
+  workflow_run:
+    workflows: [Android CI]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: chirp-debug-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'CodePhrex/Chirp' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      EVENT_NAME: ${{ github.event_name }}
+      EVENT_RUN_ID: ${{ github.event.workflow_run.id }}
+      BOOTSTRAP_RUN: '42306761871'
+      BOOTSTRAP_SHA: '5d0818a6b1a888e5e41cbd49dbf2f84c40168228'
+      BOOTSTRAP_ARTIFACT: '15250891572'
+    steps:
+      - name: Verify provenance and download APK
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == workflow_run ]]; then
+            run_id="$EVENT_RUN_ID"
+          else
+            # One-time migration of the existing verified debug preview.
+            # Never replace an existing published release with this older build.
+            if gh api "repos/$GH_REPO/releases" --paginate --jq '.[] | select(.draft == false) | .tag_name' | grep -q .; then
+              echo 'A release already exists; bootstrap not needed.'
+              exit 0
+            fi
+            run_id="$BOOTSTRAP_RUN"
+          fi
+          [[ "$run_id" =~ ^[0-9]+$ ]]
+          run="$(gh api "repos/$GH_REPO/actions/runs/$run_id")"
+          jq -e --arg repo "$GH_REPO" '
+            .status == "completed" and .conclusion == "success" and
+            .event == "push" and .head_repository.full_name == $repo and
+            .path == ".github/workflows/android.yml"
+          ' <<< "$run" >/dev/null
+          sha="$(jq -r '.head_sha' <<< "$run")"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          branch="$(jq -r '.head_branch' <<< "$run")"
+          if [[ "$EVENT_NAME" == workflow_run ]]; then
+            [[ "$branch" == main ]]
+            # Avoid publishing an older run after main has advanced.
+            current="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')"
+            if [[ "$current" != "$sha" ]]; then
+              echo 'Skipping superseded main build.'
+              exit 0
+            fi
+          else
+            [[ "$sha" == "$BOOTSTRAP_SHA" ]]
+          fi
+          artifacts="$(gh api "repos/$GH_REPO/actions/runs/$run_id/artifacts")"
+          artifact_id="$(jq -er '[.artifacts[] | select(.name == "chirp-debug-apk" and .expired == false)] | if length == 1 then .[0].id else error("Expected one live APK artifact") end' <<< "$artifacts")"
+          if [[ "$EVENT_NAME" != workflow_run ]]; then
+            [[ "$artifact_id" == "$BOOTSTRAP_ARTIFACT" ]]
+          fi
+          mkdir -p incoming dist
+          gh run download "$run_id" --name chirp-debug-apk --dir incoming
+          [[ -f incoming/app-debug.apk && ! -L incoming/app-debug.apk ]]
+          cp incoming/app-debug.apk dist/chirp-debug.apk
+          test -s dist/chirp-debug.apk
+          signer="$(find "${ANDROID_HOME:?}/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$signer"
+          "$signer" verify --print-certs dist/chirp-debug.apk
+          (cd dist && sha256sum chirp-debug.apk > chirp-debug.apk.sha256)
+          {
+            echo "ready=true"
+            echo "sha=$sha"
+            echo "run_id=$run_id"
+            echo "tag=debug-$run_id"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publish persistent debug preview
+        if: steps.source.outputs.ready == 'true'
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+          SOURCE_RUN: ${{ steps.source.outputs.run_id }}
+          RELEASE_TAG: ${{ steps.source.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft' > draft-state; then
+            if [[ "$(cat draft-state)" == false ]]; then
+              echo 'This build was already published.'
+              exit 0
+            fi
+          else
+            printf 'Debug preview for testing only; not a production-signed release.\n\nSource commit: %s\nCI run: https://github.com/%s/actions/runs/%s\n\nThe APK and SHA-256 checksum are persistent release assets.\n' "$SOURCE_SHA" "$GH_REPO" "$SOURCE_RUN" > notes.md
+            gh release create "$RELEASE_TAG" --target "$SOURCE_SHA" --draft --title "CHIRP! Debug Preview $SOURCE_RUN" --notes-file notes.md
+          fi
+          gh release upload "$RELEASE_TAG" dist/chirp-debug.apk dist/chirp-debug.apk.sha256 --clobber
+          gh release edit "$RELEASE_TAG" --draft=false --latest
